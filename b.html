@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake the Capybara · B Onsen Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/core.css?v=1202v">
+<link rel="stylesheet" href="css/b.css?v=1206b">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="yzG" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#FFF1A0"/><stop offset=".45" stop-color="#FFCF3A"/><stop offset="1" stop-color="#EE9A10"/></radialGradient>
+    <!-- yuzu drawn like the painting: warm outline, pores, leaf -->
+    <symbol id="yuzu" viewBox="-32 -36 64 68">
+      <circle r="25" fill="url(#yzG)" stroke="#7A4A1E" stroke-width="2"/>
+      <g fill="#D98A12" opacity=".45"><circle cx="-9" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="-2" r="1.5"/><circle cx="-2" cy="-10" r="1.4"/><circle cx="-14" cy="-6" r="1.3"/><circle cx="2" cy="2" r="1.3"/><circle cx="9" cy="-12" r="1.2"/></g>
+      <ellipse cx="-9" cy="-10" rx="7.5" ry="4.5" fill="#FFFFFF" opacity=".6" transform="rotate(-30 -9 -10)"/>
+      <path d="M0-25c1-5 3-8 7-9" fill="none" stroke="#4E6A1C" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M5-31c9-9 21-8 26-1-9 7-19 8-26 1z" fill="#5FA03A" stroke="#355E1A" stroke-width="1.6"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app" data-variant="b" data-phase="intro" data-stage="0">
+  <!-- scene: the painted night onsen. .world is the painting's own coordinate box (1286×800 at 1280×800) and is
+       scaled to cover the whole screen, so the capybara, the pool water and the fruits always sit on the painting -->
+  <div class="scene">
+    <div class="world">
+      <img class="bg" src="assets/img/b/bg.webp?v=tone1" alt="" draggable="false">
+      <div class="twinkle"></div>
+      <div class="glow lantern"></div>
+      <div class="glow moon"></div>
+      <div class="steam"><i style="--x:850px;--d:0s"></i><i style="--x:960px;--d:-1.6s"></i><i style="--x:1080px;--d:-3s"></i><i style="--x:1180px;--d:-.8s"></i><i style="--x:910px;--d:-2.4s"></i><i style="--x:1130px;--d:-4s"></i></div>
+      <div class="fruits"></div>
+      <div id="capy" aria-label="Capybara — tap to wake" role="button">
+        <div class="c-wrap"><div class="c-spr"></div><img class="towel" src="assets/img/b/towel.webp" alt="" draggable="false"><img class="zzz" src="assets/img/b/zzz.webp" alt="" draggable="false"></div>
+        <div class="c-water"></div>
+        <div class="c-rings"><i></i><i></i><i></i></div>
+      </div>
+      <div class="fx"></div>
+      <div id="hint" data-hand="svg" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="hand"></span></div>
+      <div id="speech">Thank you!<br>See you next time.</div>
+    </div>
+  </div>
+
+  <!-- top -->
+  <button id="btnSound" class="ui round" style="--d:.05s" aria-label="Background music"><i data-icon="sound"></i></button>
+  <div id="meter" class="ui" style="--d:.3s" aria-label="Wake Meter 0 of 3">
+    <div class="slots">
+      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
+      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
+      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
+    </div>
+  </div>
+  <button id="btnNav" class="ui round" style="--d:.18s" aria-label="Lessons menu" aria-expanded="false"><i data-icon="menu"></i></button>
+  <button id="btnExit" class="ui round" style="--d:.22s" aria-label="Exit"><i data-icon="close"></i></button>
+  <div id="navPanel" role="dialog" aria-label="Navigation">
+    <div class="nav-tabs"><button data-tab="lessons"><i data-icon="book"></i>Lessons</button><button data-tab="sounds"><i data-icon="abc"></i>Sounds</button></div>
+    <div id="navList"></div>
+  </div>
+
+  <!-- target sound: a parchment noren over the player's top-left corner -->
+  <div id="badge" class="ui" style="--d:.1s;--from:-40px">
+    <i class="rod"></i>
+    <div class="noren"><i></i><i class="mid"><span class="badge-text">Aa</span></i><i></i></div>
+  </div>
+
+  <!-- video -->
+  <div id="videoPanel" class="ui" style="--d:.15s;--from:28px">
+    <div class="vp-frame">
+      <div class="vp-screen">
+        <video id="video" playsinline preload="auto"></video>
+        <button id="bigPlay" aria-label="Play from the start"><i data-icon="play"></i></button>
+      </div>
+      <div class="vp-bar">
+        <button id="btnPlay" aria-label="Play"><i data-icon="play"></i></button>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Video position">
+        <span id="time">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 플레이어 앞에 놓이는 왼쪽 돌담: 테두리 선이 이 돌 뒤로 들어간다 (그림과 같은 변환) -->
+  <div class="world-front"><img class="rocks-front" src="assets/img/b/rocks_front.webp?v=r3" alt="" draggable="false"></div>
+
+  <!-- intro -->
+  <div id="intro">
+    <div class="intro-dim"></div>
+    <img class="logo" src="assets/img/b/logo.webp" alt="Wake the Capybara" draggable="false">
+    <button id="btnStart" aria-label="Start"><span class="count"></span><img src="assets/img/b/start.webp" alt="" draggable="false"></button>
+  </div>
+
+  <!-- ending -->
+  <div id="ending">
+    <div class="end-dim"></div>
+    <div class="petals"></div>
+    <div class="end-card">
+      <div class="end-title">Great job!</div>
+      <div class="end-stars"><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg></div>
+      <div class="end-btns">
+        <button id="btnReplay" class="round big" aria-label="Play again"><i data-icon="replay"></i></button>
+        <button id="btnNext" class="cta"><span class="lab">Next</span><i data-icon="next"></i></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/b.js?v=1207a"></script>
+<script src="js/core.js?v=1207b"></script>
+</body>
+</html>

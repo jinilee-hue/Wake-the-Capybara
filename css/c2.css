@@ -1,0 +1,141 @@
+/* 시안 C2 — 해먹 스토리보드 (사용자 시안 SCENE 1~6), 캐릭터 = 사용자 일러스트 포즈 7장 (assets/img/c2, 원본의 75%)
+ * 잠 → 한쪽 눈 → 하품 기지개 → 기우뚱 "!" → 떨어짐 → 의자 뒤 풀밭에서 어질어질 → 웃으며 안녕
+ * 해먹 천·방울 술·뒤집힘은 C 그대로. 벡터 카피바라(js/rig.js)는 숨기고 그림만 바꿔 끼운다.
+ * 포즈 = .spb(캐릭터 + 떼어 낸 입/팔/눈꺼풀 + SVG 코풍선·콧김·별) + .spx(Z·땀방울·!·먼지·반짝이) — 같은 캔버스라 그대로 겹친다. */
+
+/* vector capybara off — only the hammock cloth of the rig stays */
+.capy-svg.c2 .mv, .capy-svg.c2 .gbody, .capy-svg.c2 .gwave, .capy-svg.c2 .gspk, .capy-svg.c2 .gpaw { display: none; }
+
+/* pose switch: only the current picture shows; each one pops in on its own */
+.sp { opacity: 0; }
+.sp .spb, .sp .spx { transform-box: fill-box; transform-origin: 50% 100%; }
+.capy-svg.c2[data-pose="sleep"] .sp-sleep, .capy-svg.c2[data-pose="wink"] .sp-wink,
+.capy-svg.c2[data-pose="yawn"] .sp-yawn, .capy-svg.c2[data-pose="shock"] .sp-shock,
+.spr-svg[data-pose="fall"] .sp-fall, .spr-svg[data-pose="dizzy"] .sp-dizzy, .spr-svg[data-pose="wave"] .sp-wave { opacity: 1; }
+.capy-svg.c2.gone .spr { opacity: 0; }
+.capy-svg.c2 .spr { transform-box: view-box; transform-origin: 200px 330px; }
+.capy-svg.c2.a-flinch .spr { animation: spFlinch .22s ease-out; }
+@keyframes spFlinch { 40% { transform: translateY(6px) scale(1.03, .96); } }
+
+/* nose bubble (SVG over the picture): grows out of the nostril */
+.sp .bub, .sp .bubw { transform-box: fill-box; }
+.sp .bb { fill: #FFFFFF; fill-opacity: .26; stroke: #FFFFFF; stroke-opacity: .95; stroke-width: 2.2; }
+.sp .bh { fill: none; stroke: #FFFFFF; stroke-width: 2.2; stroke-linecap: round; opacity: .9; }
+
+/* 1 sleep: slow breathing; the bubble swells on each breath out (z z Z = C's floating letters) */
+.capy-svg.c2[data-pose="sleep"] .sp-sleep .spb { animation: spBreath 3.4s ease-in-out infinite; }
+@keyframes spBreath { 0%, 100% { transform: none; } 50% { transform: scale(1.014, .984); } }
+.capy-svg.c2[data-pose="sleep"] .sp-sleep .bub { animation: bubBreath 3.4s ease-in-out infinite; }
+@keyframes bubBreath { 0% { transform: scale(.38); animation-timing-function: cubic-bezier(.3, 0, .4, 1); } 58% { transform: scale(1.04); } 63% { transform: scale(1.09, 1.05); } 68% { transform: scale(1.02, 1.05); animation-timing-function: ease-in; } 100% { transform: scale(.38); } }
+
+/* 2 one eye open: pops up, sways; drowsy eye blinks (sometimes dozes off); bubble breathes */
+.capy-svg.c2[data-pose="wink"] .sp-wink .spb { animation: spIn .42s cubic-bezier(.3, 1.5, .5, 1), wDoze 4.6s ease-in-out .42s infinite; }
+@keyframes wDoze { 0%, 100% { transform: rotate(-.8deg); } 20% { transform: rotate(.6deg); } 55% { transform: rotate(-.3deg); } 67% { transform: rotate(1.2deg) translateY(3px); }
+  81% { transform: rotate(1.8deg) translateY(5px); animation-timing-function: cubic-bezier(.2, 1.4, .4, 1); } 84% { transform: rotate(-1deg) translateY(-3px); } 90% { transform: rotate(-.6deg); } }
+.capy-svg.c2[data-pose="wink"] .sp-wink .spx { transform-origin: 50% 50%; animation: spPop .4s cubic-bezier(.3, 1.6, .5, 1), spBob 1.1s ease-in-out .4s infinite; }
+@keyframes spIn { from { transform: translateY(14px) scale(1.04, .93); } }
+@keyframes spPop { from { transform: scale(.6); opacity: 0; } }
+@keyframes spBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* lids drop from the top (clip rect grows downward) */
+.sp .lid { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+.capy-svg.c2[data-pose="wink"] .sp-wink .lid { animation: lidDoze 4.6s linear .42s infinite; }
+@keyframes lidDoze { 0%, 20% { transform: scaleY(0); animation-timing-function: ease-in; } 22%, 23.4% { transform: scaleY(1); animation-timing-function: ease-out; } 26%, 55% { transform: scaleY(0); animation-timing-function: cubic-bezier(.5, 0, .9, .7); }
+  67%, 81% { transform: scaleY(1); animation-timing-function: ease-out; } 83%, 100% { transform: scaleY(0); } }
+.capy-svg.c2[data-pose="wink"] .sp-wink .bub { animation: bubBreath 2.6s ease-in-out infinite; }
+
+/* 3 big yawn: the bubble pops, rises out of the hammock, mouth opens wide — closes — opens again */
+.capy-svg.c2[data-pose="yawn"] .sp-yawn .spb { animation: spRise .6s cubic-bezier(.3, 1.4, .5, 1), spStretch 3.6s ease-in-out .6s infinite; }
+@keyframes spRise { from { transform: translateY(40px) scale(1.05, .9); } }
+@keyframes spStretch { 0%, 72%, 100% { transform: none; } 28%, 56% { transform: scale(.985, 1.03); } 42% { transform: scale(.98, 1.035); } }
+.sp-yawn .spmouth { transform-box: fill-box; transform-origin: 52.93% 49.12%; }
+.capy-svg.c2[data-pose="yawn"] .sp-yawn .spmouth { animation: yMouth 3.6s ease-in-out infinite; }
+@keyframes yMouth { 0% { transform: scale(.5, .46); animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 28% { transform: scale(1, 1); } 40% { transform: scale(1.03, 1.07); } 48% { transform: scale(1.01, 1.03); }
+  56% { transform: scale(1.03, 1.06); animation-timing-function: cubic-bezier(.6, 0, .8, .6); } 66% { transform: scale(.56, .5); } 72% { transform: scale(.66, .62); } 78% { transform: scale(.52, .48); } 84% { transform: scale(.6, .56); } 90%, 100% { transform: scale(.5, .46); } }
+.sp-yawn .pd { fill: #FFFFFF; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.capy-svg.c2[data-pose="yawn"] .sp-yawn .pd { animation: popOut .45s ease-out; }
+@keyframes popOut { 0% { opacity: 1; transform: rotate(var(--a)) translateX(4px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(18px); } }
+
+/* 4 "!": jumps, shakes; the "!" pops out */
+.capy-svg.c2[data-pose="shock"] .sp-shock .spb { animation: spJump .4s cubic-bezier(.3, 1.5, .5, 1), spShake .14s linear .4s infinite; }
+.capy-svg.c2[data-pose="shock"] .sp-shock .spx { transform-origin: 50% 40%; animation: spPop .35s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes spJump { 0% { transform: translateY(20px) scale(1.06, .9); } 45% { transform: translateY(-16px) scale(.97, 1.05); } }
+@keyframes spShake { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+.capy-svg.c2[data-pose="shock"] .sp-shock .lid { animation: lidDouble 1.1s linear .3s both; }
+@keyframes lidDouble { 0% { transform: scaleY(0); } 8%, 11% { transform: scaleY(1); } 18%, 30% { transform: scaleY(0); } 38%, 41% { transform: scaleY(1); } 48%, 100% { transform: scaleY(0); } }
+
+/* hammock tilt (SCENE 4 → 5) */
+#capy.tilt .swing { animation: hmTilt 1.4s ease-in-out infinite !important; }
+@keyframes hmTilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-11deg); } }
+#capy.tilt2 .swing { animation: hmTilt2 .45s ease-out forwards !important; }
+@keyframes hmTilt2 { from { transform: rotate(-8deg); } to { transform: rotate(-20deg); } }
+
+/* falling + on the ground (fall-host: same 400×440 coordinates as the hammock picture) */
+#capy .fall-host.front { z-index: 3; }
+#capy .fall-inner { transform-origin: 50% 98%; }
+.spr-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.spr-svg .gsh { fill: var(--ink); opacity: 0; transition: opacity .2s; }
+.spr-svg:not([data-pose="fall"]) .gsh { opacity: .13; }
+.spr-svg[data-pose="fall"] .sp-fall .spb { transform-origin: 50% 50%; animation: spFlail .16s ease-in-out infinite alternate; }
+@keyframes spFlail { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+/* the camping chairs stand in front of the fallen capybara */
+.scene-front { z-index: 13; pointer-events: none; }
+
+/* 5 dizzy: wobbles, landing puffs fade, stars circle round the head */
+.spr-svg[data-pose="dizzy"] .sp-dizzy .spb { animation: spWobble 1.1s ease-in-out infinite; }
+@keyframes spWobble { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+.spr-svg[data-pose="dizzy"] .sp-dizzy .spx { transform-origin: 50% 80%; animation: spPuff 1s ease-out forwards; }
+@keyframes spPuff { from { transform: scale(.7); opacity: 1; } 60% { opacity: 1; } to { transform: scale(1.12); opacity: 0; } }
+.sp-dizzy .dzs path { fill: #FFC145; stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round; }
+.spr-svg[data-pose="dizzy"] .sp-dizzy .dzs { animation: dzOrb 1.5s linear infinite; }
+.sp-dizzy .dzs1 { animation-delay: -.5s !important; } .sp-dizzy .dzs2 { animation-delay: -1s !important; }
+@keyframes dzOrb {
+  0.00% { transform: translate(103.4px, 0.0px) scale(0.86) rotate(0deg); opacity: 0.88; }
+  4.17% { transform: translate(99.9px, 11.1px) scale(0.90) rotate(30deg); opacity: 0.94; }
+  8.33% { transform: translate(89.5px, 21.4px) scale(0.94) rotate(60deg); opacity: 0.99; }
+  12.50% { transform: translate(73.1px, 30.3px) scale(0.97) rotate(90deg); opacity: 1.00; }
+  16.67% { transform: translate(51.7px, 37.2px) scale(1.00) rotate(120deg); opacity: 1.00; }
+  20.83% { transform: translate(26.8px, 41.4px) scale(1.01) rotate(150deg); opacity: 1.00; }
+  25.00% { transform: translate(0.0px, 42.9px) scale(1.02) rotate(180deg); opacity: 1.00; }
+  29.17% { transform: translate(-26.8px, 41.4px) scale(1.01) rotate(210deg); opacity: 1.00; }
+  33.33% { transform: translate(-51.7px, 37.2px) scale(1.00) rotate(240deg); opacity: 1.00; }
+  37.50% { transform: translate(-73.1px, 30.3px) scale(0.97) rotate(270deg); opacity: 1.00; }
+  41.67% { transform: translate(-89.5px, 21.4px) scale(0.94) rotate(300deg); opacity: 0.99; }
+  45.83% { transform: translate(-99.9px, 11.1px) scale(0.90) rotate(330deg); opacity: 0.94; }
+  50.00% { transform: translate(-103.4px, 0.0px) scale(0.86) rotate(360deg); opacity: 0.88; }
+  54.17% { transform: translate(-99.9px, -11.1px) scale(0.82) rotate(390deg); opacity: 0.88; }
+  58.33% { transform: translate(-89.5px, -21.5px) scale(0.78) rotate(420deg); opacity: 0.88; }
+  62.50% { transform: translate(-73.1px, -30.3px) scale(0.75) rotate(450deg); opacity: 0.88; }
+  66.67% { transform: translate(-51.7px, -37.2px) scale(0.72) rotate(480deg); opacity: 0.88; }
+  70.83% { transform: translate(-26.8px, -41.4px) scale(0.71) rotate(510deg); opacity: 0.88; }
+  75.00% { transform: translate(-0.0px, -42.9px) scale(0.70) rotate(540deg); opacity: 0.88; }
+  79.17% { transform: translate(26.8px, -41.4px) scale(0.71) rotate(570deg); opacity: 0.88; }
+  83.33% { transform: translate(51.7px, -37.2px) scale(0.72) rotate(600deg); opacity: 0.88; }
+  87.50% { transform: translate(73.1px, -30.3px) scale(0.75) rotate(630deg); opacity: 0.88; }
+  91.67% { transform: translate(89.5px, -21.5px) scale(0.78) rotate(660deg); opacity: 0.88; }
+  95.83% { transform: translate(99.9px, -11.1px) scale(0.82) rotate(690deg); opacity: 0.88; }
+  100.00% { transform: translate(103.4px, -0.0px) scale(0.86) rotate(720deg); opacity: 0.88; }
+}
+
+/* 6 laughing + waving: the arm waves from the shoulder, mouth laughs, sparkles twinkle */
+.spr-svg[data-pose="wave"] .sp-wave .spb { animation: spIn .45s cubic-bezier(.3, 1.5, .5, 1), laughBody 1.3s ease-in-out .45s infinite; }
+@keyframes laughBody { 0%, 24%, 48%, 76%, 100% { transform: rotate(0); } 12% { transform: translateY(-3px) rotate(.8deg); } 36% { transform: translateY(-2.5px) rotate(-.5deg); } 60% { transform: translateY(-1.5px) rotate(.4deg); } }
+/* the arm leans (skew) instead of turning: the joint line stays put, so it never comes off the body */
+.sp-wave .sparm { transform-box: fill-box; transform-origin: 63.48% 54.86%; }
+.spr-svg[data-pose="wave"] .sp-wave .sparm { animation: armWave .42s ease-in-out infinite alternate; }
+@keyframes armWave { from { transform: skewX(10deg); } to { transform: skewX(-12deg); } }
+/* the head is tilted ~32°: open/close along the face's own up-down axis, hinged where the nose line meets the lip */
+.sp-wave .spmouth { transform-box: fill-box; transform-origin: 39.6% 62.35%; }
+.spr-svg[data-pose="wave"] .sp-wave .spmouth { animation: laugh 1.3s ease-in-out .45s infinite; }
+@keyframes laugh { 0%, 100% { transform: rotate(-32deg) scale(1, .86) rotate(32deg); } 12% { transform: rotate(-32deg) scale(1.01, 1.05) rotate(32deg); } 24% { transform: rotate(-32deg) scale(1, .8) rotate(32deg); }
+  36% { transform: rotate(-32deg) scale(1.01, 1.04) rotate(32deg); } 48% { transform: rotate(-32deg) scale(1, .82) rotate(32deg); } 60% { transform: rotate(-32deg) scale(1.01, 1.02) rotate(32deg); } 76% { transform: rotate(-32deg) scale(1, .88) rotate(32deg); } }
+.spr-svg[data-pose="wave"] .sp-wave .spx { transform-origin: 50% 50%; animation: spPop .4s cubic-bezier(.3, 1.6, .5, 1), spTw .9s ease-in-out .4s infinite; }
+@keyframes spTw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(1.025); } }
+
+/* storyboard word */
+#capy .sb { position: absolute; z-index: 6; pointer-events: none; font-weight: 800; color: var(--ink); opacity: 0; white-space: nowrap; }
+#capy .sb-bump { left: 282px; top: 397px; font-size: 46px; color: var(--mustard); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; rotate: -10deg; }
+#capy .sb.show { animation: sbPop .45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes sbPop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+#capy .sb.hide { opacity: 0 !important; animation: none; transition: opacity .25s; }
+
+#speech { left: 96px !important; top: 456px !important; width: 300px !important; }

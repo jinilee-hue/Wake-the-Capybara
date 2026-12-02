@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake the Capybara 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #F4F1EA; --card: #FFFFFF; --ink: #2B2420; --sub: #7A6F66; --line: #E6DFD3; --accent: #FF7A3D; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Fredoka', 'Apple SD Gothic Neo', system-ui, sans-serif; padding: 40px 32px 48px; }
+  header { max-width: 1240px; margin: 0 auto 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 34px; font-weight: 700; letter-spacing: -.5px; }
+  h1 small { display: block; font-size: 15px; font-weight: 600; color: var(--sub); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .reset { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--card); color: var(--sub); font: inherit; font-size: 15px; cursor: pointer; text-decoration: none; }
+  .reset svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border-radius: 22px; overflow: hidden; border: 1.5px solid var(--line);
+    box-shadow: 0 2px 0 var(--line); transition: transform .2s, box-shadow .2s; }
+  a.card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(43, 36, 32, .12); }
+  .shot { position: relative; aspect-ratio: 16 / 10; background: #222; overflow: hidden; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+  .shot img.b { opacity: 0; }
+  a.card:hover .shot img.b { opacity: 1; }
+  .tag { position: absolute; left: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 24px; color: #FFF; background: var(--c); box-shadow: 0 3px 0 rgba(0, 0, 0, .25); }
+  .body { padding: 18px 20px 22px; }
+  .body h2 { font-size: 24px; font-weight: 700; }
+  .body p { margin-top: 6px; font-size: 16px; line-height: 1.45; color: var(--sub); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chips span { height: 28px; padding: 0 12px; border-radius: 14px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; background: var(--bg); color: var(--ink); }
+  .play { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px 0 16px; border-radius: 22px; font-weight: 700; font-size: 17px; color: #FFF; background: var(--c); }
+  .play svg { width: 20px; height: 20px; fill: currentColor; }
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Phonics FPR-K · ECP5</small>Wake the Capybara — 시안 3종</h1>
+  <a class="reset" href="a.html?reset" onclick="try{localStorage.removeItem('wtc.progress')}catch(e){};this.lastChild.textContent='초기화됨';this.blur();return false" title="레슨 진도 초기화 (L1~L5 열림, L2 진행)">
+    <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4.6v4.2h4.2"/></svg>진도 초기화</a>
+</header>
+<main class="grid">
+  <a class="card" href="a.html" style="--c:#8B5129">
+    <div class="shot"><img src="assets/thumbs/a_a.webp" alt="시안 A 학습 화면"><img class="b" src="assets/thumbs/a_b.webp" alt="시안 A 깨어난 화면"><span class="tag">A</span></div>
+    <div class="body">
+      <h2>Golden Lagoon</h2>
+      <p>기획 에셋(3D 카피바라) 유지 · 배경을 흐려 영상 강조 · 우드·골드 게임 UI</p>
+      <div class="chips"><span>3D 에셋</span><span>별 미터</span><span>프레임 크로스페이드</span></div>
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.4v13.2L18.6 12z"/></svg>열기</span>
+    </div>
+  </a>
+  <a class="card" href="b.html" style="--c:#2B2F7A">
+    <div class="shot"><img src="assets/thumbs/b_a.webp" alt="시안 B 밤 화면"><img class="b" src="assets/thumbs/b_b.webp" alt="시안 B 아침 화면"><span class="tag">B</span></div>
+    <div class="body">
+      <h2>Onsen Night</h2>
+      <p>손그림 온천 배경 · 수건 쓴 카피바라 · 터치마다 유자가 익고 마지막에 머리로 '콩'</p>
+      <div class="chips"><span>페인팅 에셋</span><span>유자 체크 미터</span><span>캐릭터 시트 포즈</span></div>
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.4v13.2L18.6 12z"/></svg>열기</span>
+    </div>
+  </a>
+  <a class="card" href="c2.html" style="--c:#FF6B57">
+    <div class="shot"><img src="assets/thumbs/c_a.webp?v=2" alt="시안 C 학습 화면"><img class="b" src="assets/thumbs/c_b.webp?v=2" alt="시안 C 깨어난 화면"><span class="tag">C</span></div>
+    <div class="body">
+      <h2>Paper Jungle</h2>
+      <p>종이공예 디오라마 · 터치하면 글자 버블이 날아감 · 마지막엔 해먹이 뒤집혀 '쿵'</p>
+      <div class="chips"><span>페이퍼 컷</span><span>전구 미터</span><span>일러스트 표정 연출</span></div>
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.4v13.2L18.6 12z"/></svg>열기</span>
+    </div>
+  </a>
+</main>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake the Capybara · A Golden Lagoon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/core.css?v=1202v">
+<link rel="stylesheet" href="css/a.css?v=1207n">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lfG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9BDB5E"/><stop offset=".5" stop-color="#53AB3B"/><stop offset="1" stop-color="#2C7330"/></linearGradient>
+    <linearGradient id="lfD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F8F3A"/><stop offset=".6" stop-color="#1F5E2C"/><stop offset="1" stop-color="#123F22"/></linearGradient>
+    <symbol id="leaf" viewBox="0 -32 100 64"><path d="M2 0C18-27 62-32 98 0 62 32 18 27 2 0z" fill="url(#lfG)"/><path d="M8 0H88M30 0l13-11M52 0l14-12M30 0l13 11M52 0l14 12" stroke="#1F5A26" stroke-opacity=".38" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="leafD" viewBox="0 -32 100 64"><path d="M2 0C18-27 62-32 98 0 62 32 18 27 2 0z" fill="url(#lfD)"/><path d="M8 0H88M30 0l13-11M52 0l14-12M30 0l13 11M52 0l14 12" stroke="#0B3318" stroke-opacity=".45" stroke-width="2.4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="flower" viewBox="-20 -20 40 40"><g fill="#FF8A4C"><ellipse rx="7" ry="11" cy="-9"/><ellipse rx="7" ry="11" cy="-9" transform="rotate(72)"/><ellipse rx="7" ry="11" cy="-9" transform="rotate(144)"/><ellipse rx="7" ry="11" cy="-9" transform="rotate(216)"/><ellipse rx="7" ry="11" cy="-9" transform="rotate(288)"/></g><circle r="5.5" fill="#FFD84A"/></symbol>
+    <linearGradient id="stGold" x1=".2" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".38" stop-color="#FFD84E"/><stop offset=".78" stop-color="#F7A21B"/><stop offset="1" stop-color="#E07B0C"/></linearGradient>
+    <linearGradient id="stPit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1205"/><stop offset=".6" stop-color="#4A250D"/><stop offset="1" stop-color="#6E3E1A"/></linearGradient>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M10.38 4.51C11.35 2.70 12.65 2.70 13.62 4.51L14.33 5.82C15.05 7.16 16.52 8.23 18.01 8.50L19.48 8.76C21.50 9.13 21.90 10.37 20.48 11.85L19.45 12.93C18.40 14.02 17.84 15.76 18.04 17.26L18.24 18.73C18.52 20.77 17.47 21.53 15.62 20.64L14.28 20.00C12.91 19.34 11.09 19.34 9.72 20.00L8.38 20.64C6.53 21.53 5.48 20.77 5.76 18.73L5.96 17.26C6.16 15.76 5.60 14.02 4.55 12.93L3.52 11.85C2.10 10.37 2.50 9.13 4.52 8.76L5.99 8.50C7.48 8.23 8.95 7.16 9.67 5.82Z"/></symbol>
+  </defs>
+</svg>
+
+<div id="app" data-variant="a" data-phase="intro" data-stage="0">
+  <!-- scene -->
+  <div class="scene">
+    <div class="bg"></div>
+    <div class="bg-sharp"></div>   <!-- 배경 그림의 이끼 둑만 선명하게 (카피바라가 그 위에 눕는다) -->
+    <!-- 누운 카피바라의 몸 아랫선을 따라가는 접지 그림자 (앞발 아래까지) -->
+    <svg class="contact" viewBox="0 0 1280 800" aria-hidden="true"><defs><filter id="ctB1" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="9"/></filter><filter id="ctB2" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><path d="M985 626 L990 629 L1005 642 L1020 670 L1035 669 L1050 664 L1065 662 L1080 663 L1095 659 L1110 650 L1125 645 L1140 640 L1155 633 L1170 620 L1185 614 L1200 621 L1215 619 L1230 611 L1245 604 L1260 594 L1275 588 L1275 616 L1260 622 L1245 632 L1230 639 L1215 647 L1200 649 L1185 642 L1170 648 L1155 661 L1140 668 L1125 673 L1110 678 L1095 687 L1080 691 L1065 690 L1050 692 L1035 697 L1020 698 L1005 670 L990 657 L985 654Z" fill="#061400" opacity=".42" filter="url(#ctB1)"/><path d="M985 625 L990 628 L1005 641 L1020 669 L1035 668 L1050 663 L1065 661 L1080 662 L1095 658 L1110 649 L1125 644 L1140 639 L1155 632 L1170 619 L1185 613 L1200 620 L1215 618 L1230 610 L1245 603 L1260 593 L1275 587 L1275 599 L1260 605 L1245 615 L1230 622 L1215 630 L1200 632 L1185 625 L1170 631 L1155 644 L1140 651 L1125 656 L1110 661 L1095 670 L1080 674 L1065 673 L1050 675 L1035 680 L1020 681 L1005 653 L990 640 L985 637Z" fill="#041000" opacity=".78" filter="url(#ctB2)"/></svg>
+    <div class="glow"></div>
+    <div class="rays"><i></i><i></i><i></i><i></i></div>
+    <div class="pollen"><i style="--x:120px;--y:620px;--t:9s;--dl:-1s"></i><i style="--x:300px;--y:700px;--t:11s;--dl:-4s"></i><i style="--x:520px;--y:760px;--t:10s;--dl:-7s"></i><i style="--x:760px;--y:690px;--t:12s;--dl:-2s"></i><i style="--x:940px;--y:610px;--t:9.5s;--dl:-5s"></i><i style="--x:1150px;--y:720px;--t:10.5s;--dl:-8s"></i><i style="--x:1220px;--y:420px;--t:13s;--dl:-3s"></i><i style="--x:60px;--y:380px;--t:12s;--dl:-6s"></i><i style="--x:680px;--y:560px;--t:14s;--dl:-9s"></i><i style="--x:860px;--y:330px;--t:11s;--dl:-10s"></i></div>
+  </div>
+
+  <!-- top bar -->
+  <button id="btnSound" class="ui round" style="--d:.05s" aria-label="Background music"><i data-icon="sound"></i></button>
+  <button id="btnNav" class="ui round" style="--d:.18s" aria-label="Lessons menu" aria-expanded="false"><i data-icon="menu"></i></button>
+  <button id="btnExit" class="ui round" style="--d:.22s" aria-label="Exit"><i data-icon="close"></i></button>
+
+  <div id="navPanel" role="dialog" aria-label="Navigation">
+    <div class="nav-tabs"><button data-tab="lessons"><i data-icon="book"></i>Lessons</button><button data-tab="sounds"><i data-icon="abc"></i>Sounds</button></div>
+    <div id="navList"></div>
+  </div>
+
+  <!-- wake meter -->
+  <!-- one wooden board above the capybara: the sound on top, the wake stars below -->
+  <div id="meter" class="ui" style="--d:.12s;--from:-16px" aria-label="Wake Meter 0 of 3">
+    <i class="hang l"></i><i class="hang r"></i>   <!-- 로프는 나무판 뒤로 내려가 판 뒷면에 묶인다 -->
+    <div class="board plaque">
+      <div id="badge"><span class="badge-text">Aa</span></div>
+      <div class="slots">
+      <span class="slot"><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg><i class="burst"></i></span>
+      <span class="slot"><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg><i class="burst"></i></span>
+      <span class="slot"><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg><i class="burst"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- video -->
+  <div id="videoPanel" class="ui" style="--d:.15s;--from:28px">
+    <div class="vp-frame">
+      <div class="vp-screen">
+        <video id="video" playsinline preload="auto"></video>
+        <button id="bigPlay" aria-label="Play from the start"><i data-icon="play"></i></button>
+      </div>
+      <div class="vp-bar">
+        <button id="btnPlay" aria-label="Play"><i data-icon="play"></i></button>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Video position">
+        <span id="time">0:00</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- capybara -->
+  <div id="capy" aria-label="Capybara — tap to wake" role="button">
+    <div class="c-shadow"></div>
+    <div class="c-body"></div>
+    <div class="zzz"><span>Z</span><span>z</span><span>z</span></div>
+    <div class="sparks"></div>
+  </div>
+  <!-- 배경 그림의 이끼를 발·배 아래 가장자리에 살짝 덮어 풀 속에 파묻힌 듯 (떠 보이지 않게) -->
+  <div class="scene scene-front" aria-hidden="true"><div class="grass-front"></div></div>
+  <div id="hint" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="hand"></span></div>
+  <div id="speech">Thank you!<br>See you next time.</div>
+
+  <!-- intro -->
+  <div id="intro">
+    <div class="intro-dim"></div>
+    <div class="sign"><img class="logo" src="assets/img/a/logo.webp?v=6" alt="Wake the Capybara!" draggable="false"></div>
+    <button id="btnStart" aria-label="Start"><span class="count"></span><img src="assets/img/a/start.webp?v=6" alt="" draggable="false"></button>
+  </div>
+
+  <!-- ending -->
+  <div id="ending">
+    <div class="end-dim"></div>
+    <div class="confetti"></div>
+    <div class="end-card">
+      <i class="hang l"></i><i class="hang r"></i>   <!-- 나무판처럼 로프에 걸린 결과판 -->
+      <div class="end-board">
+        <div class="end-title">Great job!</div>
+        <div class="end-stars"><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg><svg viewBox="0 0 24 24"><use href="#star"/><path class="st-hl" d="M7.4 10.6Q8.8 9.2 10.2 6.9"/></svg></div>
+        <div class="end-btns">
+          <button id="btnReplay" class="round big" aria-label="Play again"><i data-icon="replay"></i></button>
+          <button id="btnNext" class="cta"><span class="lab">Next</span><i data-icon="next"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/a.js?v=1207b"></script>
+<script src="js/core.js?v=1207b"></script>
+</body>
+</html>

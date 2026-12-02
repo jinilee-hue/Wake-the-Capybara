@@ -1,0 +1,182 @@
+/* Vector capybara rig — shared motion for drafts B and C. Colours come from each draft (--c-*). */
+.capy-svg { position: absolute; overflow: visible; }
+.capy-svg .c-fur { fill: var(--c-fur); }
+.capy-svg .c-shade { fill: var(--c-shade); }
+.capy-svg .c-belly { fill: var(--c-belly); }
+.capy-svg .c-hl { fill: var(--c-hl, rgba(255, 255, 255, .12)); }
+.capy-svg .c-ear { fill: var(--c-ear); }
+.capy-svg .c-paw { fill: var(--c-paw); }
+.capy-svg .c-toe { fill: none; stroke: var(--c-toe, rgba(0, 0, 0, .25)); stroke-width: 3; stroke-linecap: round; }
+.capy-svg .c-snout { fill: var(--c-snout); }
+.capy-svg .c-snout-hl { fill: var(--c-snout-hl, rgba(255, 255, 255, .1)); }
+.capy-svg .c-nose { fill: var(--c-nose); }
+.capy-svg .c-blush { fill: var(--c-blush); opacity: .75; }
+.capy-svg .c-line, .capy-svg .e-closed, .capy-svg .e-lid { fill: none; stroke: var(--c-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.capy-svg .e-ball { fill: var(--c-ink); }
+.capy-svg .e-hl { fill: #FFFFFF; }
+.capy-svg .m-in { fill: var(--c-mouth); }
+.capy-svg .m-tg { fill: var(--c-tongue); }
+.capy-svg .m-tooth { fill: #FFFFFF; }
+.capy-svg .b-ball { fill: rgba(220, 245, 255, .38); stroke: rgba(255, 255, 255, .9); stroke-width: 2.5; }
+.capy-svg .b-hl { fill: none; stroke: #FFFFFF; stroke-width: 3; stroke-linecap: round; }
+.capy-svg .b-drop { fill: rgba(220, 245, 255, .9); opacity: 0; }
+
+.capy-svg .e-squeeze { fill: none; stroke: var(--c-ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* arms slide out of the shoulder along their own length (no sideways sweep) */
+/* pivots — every moving part turns around a point inside the body, so nothing comes apart */
+.capy-svg .mv, .capy-svg .br { transform-box: view-box; transform-origin: 200px 440px; }
+.capy-svg .mv { transition: transform .5s cubic-bezier(.3, 1.25, .5, 1); }
+.capy-svg .head { transform-box: view-box; transform-origin: 200px 290px; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
+.capy-svg .hb { transform-box: view-box; transform-origin: 200px 292px; }
+.capy-svg .earL { transform-box: view-box; transform-origin: 118px 116px; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+.capy-svg .earR { transform-box: view-box; transform-origin: 282px 116px; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+.capy-svg .armL { transform-box: view-box; transform-origin: 128px 318px; transform: rotate(-16deg) translateY(var(--arm-slide, 270px)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
+.capy-svg .armR { transform-box: view-box; transform-origin: 272px 318px; transform: rotate(16deg) translateY(var(--arm-slide, 270px)); transition: transform .5s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
+.capy-svg .paws-rest { transition: opacity .2s, transform .3s; transform-box: view-box; transform-origin: 200px 340px; }
+.capy-svg .e-open { transform-box: fill-box; transform-origin: 50% 80%; transition: opacity .18s, transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.capy-svg .e-closed, .capy-svg .e-lid, .capy-svg .e-squeeze, .capy-svg .mo { transition: opacity .15s; }
+.capy-svg .mo { transform-box: fill-box; transform-origin: 50% 0; }
+.capy-svg .bubble { transform-box: view-box; transform-origin: 222px 230px; transition: opacity .15s; }
+.capy-svg .hat { transform-box: view-box; transform-origin: 200px 96px; }
+
+/* ---------------------------------------------------------------- poses */
+.capy-svg .e-open, .capy-svg .e-lid, .capy-svg .e-squeeze, .capy-svg .mo, .capy-svg .bubble { opacity: 0; }
+.capy-svg[data-pose="sleep"] .e-closed, .capy-svg[data-pose="perk"] .e-closed, .capy-svg[data-pose="stretch"] .e-closed { opacity: 1; }
+.capy-svg[data-pose="sleepy"] .e-closed, .capy-svg[data-pose="awake"] .e-closed, .capy-svg[data-pose="daze"] .e-closed { opacity: 0; }
+.capy-svg[data-pose="sleepy"] .e-half { opacity: 1; }
+.capy-svg[data-pose="sleepy"] .e-lid { opacity: 1; }
+.capy-svg[data-pose="daze"] .e-squeeze { opacity: 1; }
+.capy-svg[data-pose="awake"] .e-open { opacity: 1; transform: scale(1.12); }
+.capy-svg[data-pose="sleep"] .mo-sleep, .capy-svg[data-pose="perk"] .mo-sleep, .capy-svg[data-pose="sleepy"] .mo-sleep { opacity: 1; }
+.capy-svg[data-pose="stretch"] .mo-yawn { opacity: 1; }
+.capy-svg[data-pose="daze"] .mo-oh { opacity: 1; }
+.capy-svg[data-pose="awake"] .mo-smile { opacity: 1; }
+.capy-svg[data-pose="sleep"] .bubble { opacity: 1; }
+
+.capy-svg[data-pose="sleep"] .head { transform: rotate(-7deg) translateY(8px); }
+.capy-svg[data-pose="perk"] .head { transform: rotate(-4deg) translateY(5px); }
+.capy-svg[data-pose="perk"] .earL { transform: rotate(-12deg) scale(1.08); }
+.capy-svg[data-pose="perk"] .earR { transform: rotate(12deg) scale(1.08); }
+.capy-svg[data-pose="sleepy"] .head { transform: rotate(2deg); }
+.capy-svg[data-pose="stretch"] .head { transform: rotate(-4deg) translateY(-6px); }
+.capy-svg[data-pose="stretch"] .armL { transform: rotate(-16deg) translateY(0); }
+.capy-svg[data-pose="stretch"] .armR { transform: rotate(16deg) translateY(0); }
+.capy-svg[data-pose="stretch"] .paws-rest { opacity: 0; }
+.capy-svg[data-pose="stretch"] .mv { transform: translateY(-22px) scale(.98, 1.06); }
+.capy-svg[data-pose="daze"] .head { transform: rotate(5deg) translateY(4px); }
+.capy-svg[data-pose="daze"] .earL { transform: rotate(-26deg); }
+.capy-svg[data-pose="daze"] .earR { transform: rotate(26deg); }
+.capy-svg[data-pose="awake"] .head { transform: translateY(-6px); }
+.capy-svg[data-pose="awake"] .armR { transform: rotate(28deg) translateY(0); }
+.capy-svg[data-pose="awake"] .arm { transition: transform .45s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; }
+.capy-svg[data-pose="awake"] .earL { transform: rotate(-6deg); }
+.capy-svg[data-pose="awake"] .earR { transform: rotate(6deg); }
+.capy-svg:not([data-pose="stretch"]):not([data-pose="awake"]) .armL,
+.capy-svg:not([data-pose="stretch"]):not([data-pose="awake"]) .armR,
+.capy-svg[data-pose="awake"] .armL { opacity: var(--arm-rest-op, 1); }
+
+/* ---------------------------------------------------------------- loops */
+.capy-svg[data-pose="sleep"] .br { animation: rigBreathe 3.4s ease-in-out infinite; }
+.capy-svg[data-pose="sleep"] .bubble { animation: bubble 3.4s ease-in-out infinite; }
+@keyframes rigBreathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.028); } }
+@keyframes bubble { 0%, 100% { transform: scale(.35); } 50% { transform: scale(1.15); } }
+.capy-svg[data-pose="sleepy"] .hb { animation: nod 3.2s ease-in-out .6s infinite; }
+@keyframes nod { 0%, 100% { transform: rotate(0); } 40% { transform: rotate(-3deg) translateY(3px); } 55% { transform: rotate(-3deg) translateY(4px); } }
+.capy-svg[data-pose="sleepy"] .e-half { animation: blink 3.6s ease-in-out .7s infinite; }
+@keyframes blink { 0%, 6%, 100% { transform: scaleY(1); } 3% { transform: scaleY(.1); } }
+.capy-svg[data-pose="awake"] .armR { animation: wave .9s ease-in-out .5s infinite; }
+@keyframes wave { 0%, 100% { transform: rotate(28deg); } 50% { transform: rotate(6deg); } }
+.capy-svg[data-pose="awake"] .br { animation: rigHappy 2.6s ease-in-out infinite; }
+@keyframes rigHappy { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-4px); } }
+
+/* ---------------------------------------------------------------- one-shot actions (JS adds the class) */
+.capy-svg.a-flinch .hb { animation: rigFlinch .2s ease-out; }
+@keyframes rigFlinch { 35% { transform: translateX(-4px) scale(1.05, .93); } 70% { transform: translateX(3px) scale(.98, 1.03); } }
+.capy-svg.a-perk .earL { animation: earWigL .9s ease-in-out; }
+.capy-svg.a-perk .earR { animation: earWigR .9s ease-in-out; }
+@keyframes earWigL { 0%, 100% { transform: rotate(-12deg) scale(1.08); } 15% { transform: rotate(-30deg) scale(1.15); } 35% { transform: rotate(8deg); } 55% { transform: rotate(-22deg) scale(1.12); } 75% { transform: rotate(0deg); } }
+@keyframes earWigR { 0%, 100% { transform: rotate(12deg) scale(1.08); } 25% { transform: rotate(30deg) scale(1.15); } 45% { transform: rotate(-8deg); } 65% { transform: rotate(22deg) scale(1.12); } 85% { transform: rotate(0deg); } }
+.capy-svg.a-perk .pop .b-drop { animation: drop .5s ease-out; }
+@keyframes drop { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-34px); } }
+.capy-svg .pop .b-drop { transform-box: view-box; transform-origin: 232px 226px; }
+.capy-svg.a-lift .hb { animation: headShake .6s ease-in-out; }
+@keyframes headShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(5deg) translateY(-6px); } 55% { transform: rotate(-4deg) translateY(-3px); } 80% { transform: rotate(2deg); } }
+.capy-svg.a-bonk .hb { animation: bonk .42s cubic-bezier(.3, .7, .4, 1); }
+@keyframes bonk { 0% { transform: scale(1); } 22% { transform: scale(1.12, .8); } 50% { transform: scale(.94, 1.08); } 75% { transform: scale(1.03, .97); } 100% { transform: scale(1); } }
+.capy-svg.a-joy .mv { animation: rigJoy 1.2s cubic-bezier(.3, .7, .4, 1); }
+@keyframes rigJoy { 0% { transform: none; } 15% { transform: translateY(-46px) scale(.95, 1.07); } 32% { transform: translateY(0) scale(1.07, .93); } 48% { transform: translateY(-22px) scale(.98, 1.03); } 64% { transform: translateY(0) scale(1.03, .97); } 80%, 100% { transform: none; } }
+
+/* falling out of the hammock (C): no clip, the whole capybara is seen */
+.capy-svg.no-clip .clipw { clip-path: none; }
+.capy-svg.hat-off .hat { transform: translate(-150px, -120px) rotate(-120deg); opacity: 0; transition: transform .6s cubic-bezier(.2, .7, .4, 1), opacity .4s .2s; }
+
+/* 참고 일러스트 스타일: 정수리 털, (선택) 따뜻한 외곽선 */
+.capy-svg .c-tuft { fill: none; stroke: var(--c-tuft, var(--c-shade)); stroke-width: 4; stroke-linecap: round; }
+.capy-svg.outlined .ol { stroke: var(--c-outline); stroke-width: var(--c-ow, 4px); stroke-linejoin: round; }
+.capy-svg.outlined .ol2 { stroke: var(--c-outline); stroke-width: calc(var(--c-ow, 4px) * .7); stroke-linejoin: round; }
+.capy-svg.outlined .c-tuft { stroke: var(--c-outline); }
+
+/* half-open (sleepy) eye: a half-moon pupil under a lid line — no squashed round eye */
+.capy-svg .e-half { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; transition: opacity .18s; }
+
+/* ---------------------------------------------------------------- B와 같은 눈·귀 모션 (C 그림체 그대로) */
+.capy-svg .e-white { fill: #FFFFFF; stroke: var(--c-ink); stroke-width: 3.5; opacity: 0; transition: opacity .12s; }
+/* yawn: half-open eyes + big yawn mouth */
+.capy-svg[data-pose="yawn"] .e-closed { opacity: 0; }
+.capy-svg[data-pose="yawn"] .e-half, .capy-svg[data-pose="yawn"] .e-lid, .capy-svg[data-pose="yawn"] .mo-yawn { opacity: 1; }
+.capy-svg[data-pose="yawn"] .head { transform: rotate(-3deg) translateY(-4px); }
+.capy-svg[data-pose="yawn"] .mo-yawn { transform: scale(1.25, 1.35); }
+/* surprised: eyes wide open (white + pupil), 'o' mouth, ears up */
+.capy-svg[data-pose="surprised"] .e-closed { opacity: 0; }
+.capy-svg[data-pose="surprised"] .e-white, .capy-svg[data-pose="surprised"] .e-open, .capy-svg[data-pose="surprised"] .mo-oh { opacity: 1; }
+.capy-svg[data-pose="surprised"] .e-open { transform: scale(.85); }
+.capy-svg[data-pose="surprised"] .head { transform: translateY(-10px); }
+.capy-svg[data-pose="surprised"] .earL { transform: rotate(-14deg) scale(1.1); }
+.capy-svg[data-pose="surprised"] .earR { transform: rotate(14deg) scale(1.1); }
+/* stretch (B의 만세): arms up, happy closed eyes, open smile */
+.capy-svg[data-pose="stretch"] .mo-yawn { opacity: 0; }
+.capy-svg[data-pose="stretch"] .mo-smile { opacity: 1; }
+/* ear flick: 'rotate' composes with each pose's own transform */
+.capy-svg .earL.flick { animation: earFlickL .5s ease-in-out; }
+.capy-svg .earR.flick { animation: earFlickR .5s ease-in-out; }
+@keyframes earFlickL { 0%, 100% { rotate: 0deg; } 25% { rotate: -20deg; } 55% { rotate: 9deg; } 80% { rotate: -5deg; } }
+@keyframes earFlickR { 0%, 100% { rotate: 0deg; } 25% { rotate: 20deg; } 55% { rotate: -9deg; } 80% { rotate: 5deg; } }
+/* awake: natural blink (open → shut → open) */
+.capy-svg[data-pose="awake"] .e-open.blink { animation: blinkOpen .22s ease-in-out; }
+@keyframes blinkOpen { 0%, 100% { transform: scale(1.12); } 45% { transform: scale(1.12, .08); } }
+
+/* lying on its SIDE on the van roof (C finale): the whole capybara is turned -80° by the fall; here the head turns back
+ * up so the face reads upright, eyes ^^, big smile, and the paw on the top side waves */
+.capy-svg.lying .br { animation: none !important; }
+.capy-svg.lying .head { transform: rotate(72deg) translate(4px, 6px) !important; transition: transform .45s cubic-bezier(.3, 1.3, .5, 1); }
+.capy-svg.lying .e-open, .capy-svg.lying .e-white { opacity: 0 !important; }
+.capy-svg.lying .e-closed { opacity: 1 !important; transform-box: fill-box; transform-origin: 50% 50%; transform: scaleY(-1); }
+.capy-svg.lying .mo-smile { opacity: 1 !important; }
+.capy-svg.lying .armL, .capy-svg.lying .paws-rest { opacity: 0 !important; animation: none !important; }
+.capy-svg.lying .armR { opacity: 1 !important; animation: lieWave .8s ease-in-out infinite; }
+@keyframes lieWave { 0%, 100% { transform: translate(0, 64px) rotate(108deg) translateY(30px); } 50% { transform: translate(0, 64px) rotate(70deg) translateY(30px); } }   /* 어깨를 몸통 위쪽(머리 옆)으로 옮겨 팔 전체가 보이게 */
+
+/* 콧김 + 오물오물 (C 1단계: 귀만으로는 표시가 약해서) */
+.capy-svg .sn { fill: #FFFFFF; stroke: none; opacity: 0; transform-box: fill-box; transform-origin: center; }
+/* two big puffs burst out of the nostrils and drift past the muzzle, then two smaller ones */
+.capy-svg.a-snort .sn1 { animation: snL .8s cubic-bezier(.2, .7, .3, 1); } .capy-svg.a-snort .sn2 { animation: snR .8s cubic-bezier(.2, .7, .3, 1); }
+.capy-svg.a-snort .sn3 { animation: snL2 .8s cubic-bezier(.2, .7, .3, 1) .14s; } .capy-svg.a-snort .sn4 { animation: snR2 .8s cubic-bezier(.2, .7, .3, 1) .14s; }
+@keyframes snL { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 12% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; transform: translate(-92px, 34px) scale(2.4); } }
+@keyframes snR { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 12% { opacity: 1; } 70% { opacity: .9; } 100% { opacity: 0; transform: translate(92px, 34px) scale(2.4); } }
+@keyframes snL2 { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(-70px, 58px) scale(1.8); } }
+@keyframes snR2 { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(70px, 58px) scale(1.8); } }
+.capy-svg.a-munch .mo-sleep { animation: munch .3s ease-in-out 4; }
+@keyframes munch { 0%, 100% { transform: scale(1, 1); } 50% { transform: translateY(4px) scale(1.35, .5); } }   /* 오물오물: 또렷하게 */
+.capy-svg.a-munch .c-snout { animation: snoutBob .26s ease-in-out 4; transform-box: fill-box; transform-origin: 50% 0; }
+@keyframes snoutBob { 50% { transform: scaleY(.97) translateY(1px); } }
+
+/* ---------------------------------------------------------------- C2 storyboard extras (hidden unless used) */
+.capy-svg .e-x { fill: none; stroke: var(--c-ink); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .12s; }
+.capy-svg .gbody, .capy-svg .gpaw, .capy-svg .dz, .capy-svg .gwave, .capy-svg .gspk { display: none; }
+.capy-svg .dz-ring { fill: none; stroke: var(--c-ink); stroke-width: 2.5; stroke-dasharray: 6 8; opacity: .55; }
+.capy-svg .dz-star { fill: var(--mustard, #FFC145); stroke: var(--c-ink); stroke-width: 2; stroke-linejoin: round; }
+/* stars orbit along the flat ring (upright stars, not squashed) */
+.capy-svg .dz-star { animation: dzOrbit 1.2s linear infinite; }
+.capy-svg .dz1 { animation-delay: -.4s; } .capy-svg .dz2 { animation-delay: -.8s; }
+@keyframes dzOrbit { 0.0% { translate: 74.0px 0.0px; } 8.33% { translate: 64.1px 8.5px; } 16.67% { translate: 37.0px 14.7px; } 25.0% { translate: 0.0px 17.0px; } 33.33% { translate: -37.0px 14.7px; } 41.67% { translate: -64.1px 8.5px; } 50.0% { translate: -74.0px 0.0px; } 58.33% { translate: -64.1px -8.5px; } 66.67% { translate: -37.0px -14.7px; } 75.0% { translate: -0.0px -17.0px; } 83.33% { translate: 37.0px -14.7px; } 91.67% { translate: 64.1px -8.5px; } 100.0% { translate: 74.0px -0.0px; } }

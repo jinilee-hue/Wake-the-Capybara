@@ -1,0 +1,305 @@
+/* 시안 A — Golden Lagoon : 기존 3D 카피바라 + 우드·골드 게임 UI, 배경은 피사계심도처럼 흐리게 눌러 영상이 앞으로 */
+:root {
+  --letterbox: #0E2A22;
+  --font-ui: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --font-title: 'Lilita One', 'Fredoka', system-ui, sans-serif;
+  --wood-hi: #B97B43; --wood: #8B5129; --wood-lo: #693619; --wood-ink: #3F1F0A;
+  --cream: #FFF4DA; --cream-lo: #F0DBAE;
+  --gold: #FFD24A; --gold-lo: #F0A11A; --gold-ink: #8A4B00;
+  --leaf: #59AE3D; --leaf-lo: #2B6E2D;
+  --ink: #3F1F0A;
+  --focus: #FFE58A;
+  --hand: #FFFFFF; --hand-ink: #3F1F0A; --ring: #FFF4DA;
+}
+
+/* ---------------------------------------------------------------- scene */
+.scene .bg-sharp { inset: calc(-30px - var(--by, 0px)) calc(-30px - var(--bx, 0px)); background: url(../assets/img/bg_lagoon.webp) center 40% / cover;
+  -webkit-mask: url(../assets/img/bank_mask.webp?v=4) center 40% / cover no-repeat; mask: url(../assets/img/bank_mask.webp?v=4) center 40% / cover no-repeat; filter: saturate(1.18) brightness(.94); }   /* 같은 그림·같은 위치 → 흐린 배경 위에 둑만 초점 */
+.scene .contact { inset: auto; left: 0; top: 0; width: 1280px; height: 800px; overflow: visible; pointer-events: none; transition: opacity .25s; }
+#app:has(#capy:is([data-f="stretch"], [data-f="stretch2"], [data-f="awake"])) .scene .contact { opacity: 0; }   /* 앉은 자세는 #capy .c-shadow 가 담당 */
+#capy:not([data-f="stretch"]):not([data-f="stretch2"]):not([data-f="awake"]) .c-shadow { opacity: .55; }
+.scene-front { z-index: 13; pointer-events: none; }
+.scene-front .grass-front { position: absolute; inset: calc(-30px - var(--by, 0px)) calc(-30px - var(--bx, 0px)); background: url(../assets/img/bg_lagoon.webp) center 40% / cover;
+  -webkit-mask: url(../assets/img/grass_front_mask.webp?v=3) center 40% / cover no-repeat; mask: url(../assets/img/grass_front_mask.webp?v=3) center 40% / cover no-repeat;
+  filter: saturate(1.1) brightness(.64); transition: opacity .25s; }   /* 몸 그늘 속 풀: 조금 어둡게 */
+#app:has(#capy:is([data-f="stretch"], [data-f="stretch2"], [data-f="awake"])) .grass-front { opacity: 0; }   /* 앉은 자세에선 다리를 가로지르지 않게 */
+.scene .bg { inset: calc(-30px - var(--by, 0px)) calc(-30px - var(--bx, 0px)); background: url(../assets/img/bg_lagoon.webp) center 40% / cover; filter: blur(9px) saturate(1.18) brightness(.94); }
+.scene .glow {
+  background:
+    radial-gradient(60% 55% at 12% 0%, rgba(255, 226, 150, .55), transparent 70%),
+    radial-gradient(70% 60% at 80% 100%, rgba(0, 40, 40, .35), transparent 70%),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(5, 30, 20, .55) 100%);
+}
+.scene .rays { mix-blend-mode: screen; overflow: hidden; }
+.scene .glow, .scene .rays { inset: calc(-1 * var(--by, 0px)) calc(-1 * var(--bx, 0px)); }
+.scene .rays i { position: absolute; top: -200px; left: 40px; width: 140px; height: 1100px; transform-origin: top center;
+  background: linear-gradient(to bottom, rgba(255, 238, 180, .38), rgba(255, 238, 180, 0) 80%); filter: blur(10px);
+  animation: ray 9s ease-in-out infinite alternate; }
+.scene .rays i:nth-child(1) { rotate: -32deg; }
+.scene .rays i:nth-child(2) { rotate: -24deg; left: 150px; width: 70px; animation-delay: -3s; }
+.scene .rays i:nth-child(3) { rotate: -40deg; left: -40px; width: 90px; animation-delay: -5s; }
+.scene .rays i:nth-child(4) { rotate: -18deg; left: 300px; width: 50px; animation-delay: -7s; opacity: .6; }
+@keyframes ray { from { opacity: .35; } to { opacity: 1; } }
+.scene .pollen i { position: absolute; left: var(--x); top: var(--y); width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6C8 0 35%, rgba(255, 246, 200, 0) 70%); animation: pollen var(--t) linear infinite; animation-delay: var(--dl); }
+@keyframes pollen { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(60px, -340px); opacity: 0; } }
+@keyframes ripple { 0%, 100% { transform: scale(.94); stroke-opacity: .5; } 50% { transform: scale(1.04); stroke-opacity: .15; } }
+@keyframes sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 2.2deg; } }
+
+/* ---------------------------------------------------------------- shared pieces */
+.plaque {
+  position: absolute; z-index: 20; border-radius: 22px; color: var(--cream);
+  background:
+    repeating-linear-gradient(176deg, rgba(255, 255, 255, 0) 0 9px, rgba(255, 220, 170, .07) 9px 11px, rgba(0, 0, 0, 0) 11px 23px, rgba(0, 0, 0, .07) 23px 25px),
+    linear-gradient(180deg, var(--wood-hi) 0%, var(--wood) 48%, var(--wood-lo) 100%);
+  border: 3px solid var(--wood-ink);
+  box-shadow: inset 0 3px 0 rgba(255, 220, 170, .45), inset 0 -5px 0 rgba(0, 0, 0, .22), 0 6px 0 var(--wood-ink), 0 14px 26px rgba(0, 0, 0, .35);
+}
+.round, .pill {
+  display: grid; place-items: center; color: var(--wood-lo);
+  background: radial-gradient(120% 120% at 30% 20%, #FFFFFF 0%, var(--cream) 45%, var(--cream-lo) 100%);
+  border: 3px solid var(--wood-ink);
+  box-shadow: inset 0 -4px 0 rgba(150, 90, 30, .22), 0 5px 0 var(--wood-ink), 0 10px 18px rgba(0, 0, 0, .3);
+  transition: translate .12s, box-shadow .12s, background .2s;
+}
+.round:active, .pill:active { translate: 0 4px; box-shadow: inset 0 -2px 0 rgba(150, 90, 30, .22), 0 1px 0 var(--wood-ink), 0 4px 8px rgba(0, 0, 0, .3); }
+.round { width: 62px; height: 62px; border-radius: 50%; }
+.round [data-icon] { width: 30px; height: 30px; }
+.round [data-icon] svg { stroke-width: 2.6; }
+
+#btnSound { left: auto; right: calc(90px - var(--bx, 2px)); top: 24px; }   /* B·C와 같이: 메뉴 · 스피커 · 닫기, 실제 화면 오른쪽 끝에서 18px, 사이 8px */
+#btnSound.off { color: #9A8A78; background: radial-gradient(120% 120% at 30% 20%, #FFFFFF 0%, #ECE4D6 60%, #D9CDBA 100%); }
+#btnNav { right: calc(160px - var(--bx, 2px)); top: 24px; }
+#btnExit { right: calc(20px - var(--bx, 2px)); top: 24px; }
+#btnNav.on { background: radial-gradient(120% 120% at 30% 20%, #FFF8D6 0%, var(--gold) 55%, var(--gold-lo) 100%); color: var(--wood-ink); }
+
+/* ---------------------------------------------------------------- sound + wake stars: one wooden board above the capybara */
+#badge { position: relative; z-index: auto; width: calc(100% - 48px); height: 92px; display: grid; place-items: center;
+  border-bottom: 3px solid rgba(40, 18, 4, .34); }   /* 홈 파인 나뭇결 구분선 */
+#badge::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: rgba(255, 220, 170, .16); }
+#meter .board::before, #meter .board::after { content: ''; position: absolute; top: 52px; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFF1B8, var(--gold-lo) 70%); box-shadow: 0 1px 0 var(--wood-ink); }   /* 못 */
+#meter .board::before { left: 20px; } #meter .board::after { right: 20px; }
+.badge-text { font-family: var(--font-title); font-size: 74px; line-height: 1; letter-spacing: 1px; color: var(--cream);
+  -webkit-text-stroke: 0; text-shadow: 0 3px 0 var(--wood-ink), 0 0 18px rgba(255, 210, 120, .35); translate: 0 2px; }
+.badge-text[data-len="3"], .badge-text[data-len="4"] { font-size: 58px; }
+.badge-text[data-len="5"] { font-size: 46px; }
+
+/* ---------------------------------------------------------------- wake meter */
+#meter { left: 966px; top: 106px; width: 300px; height: 204px; }   /* 나무판 키움 (260×174 → 300×204), 가운데 x1116 유지 */
+#meter .board { inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding-bottom: 6px; }
+/* 로고 간판처럼 울퉁불퉁한 나무 판자 (tools/make_planks.py 로 만든 SVG) */
+#meter .board, .end-board { background: url(../assets/img/a/plank_meter.svg?v=3) 0 0 / 100% 100% no-repeat; border: 0; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .35)); }
+.end-board { background-image: url(../assets/img/a/plank_end.svg?v=1); }
+#meter .board { padding-bottom: 14px; }   /* 아래 9px 은 판자 두께 */
+/* the board hangs on two ropes from the top of the screen: two-ply twisted rope, outlined like the board, running down behind the board */
+.hang { position: absolute; top: calc(-112px - var(--by, 0px)); height: calc(150px + var(--by, 0px)); width: 14px; z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(50, 22, 4, .5) 0%, rgba(50, 22, 4, 0) 30%, rgba(255, 240, 205, .22) 45%, rgba(255, 240, 205, 0) 62%, rgba(50, 22, 4, .55) 100%) 0 0 / 100% 100%,   /* 둥근 굵기 */
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='16'><defs><linearGradient id='a' x1='0' y1='0' x2='.55' y2='1'><stop offset='0' stop-color='%23FBE3B0'/><stop offset='.45' stop-color='%23DDA864'/><stop offset='1' stop-color='%239A642E'/></linearGradient><linearGradient id='b' x1='0' y1='0' x2='.55' y2='1'><stop offset='0' stop-color='%23EFCB8C'/><stop offset='.45' stop-color='%23C78F4E'/><stop offset='1' stop-color='%23875424'/></linearGradient></defs><rect width='14' height='16' fill='%235A3414'/><path d='M-1 8.4Q1 1.6 15 -.4Q13 6.4 -1 8.4Z' fill='url(%23a)'/><path d='M-1 16.4Q1 9.6 15 7.6Q13 14.4 -1 16.4Z' fill='url(%23b)'/><path d='M1.5 5.6Q5 2.4 10.5 1.6M1.5 13.6Q5 10.4 10.5 9.6' fill='none' stroke='%23FFF3D6' stroke-opacity='.55' stroke-width='.9' stroke-linecap='round'/></svg>") 0 0 / 14px 16px repeat-y;   /* 두 가닥이 꼬인 로프 */
+  box-shadow: inset 1.5px 0 0 var(--wood-ink), inset -1.5px 0 0 var(--wood-ink), 0 4px 6px rgba(0, 0, 0, .35); }
+#meter .hang.l { left: 58px; } #meter .hang.r { right: 58px; }   /* 로프는 화면 위치 그대로 (오른쪽 줄 = 스피커·닫기 사이) */
+.end-card .hang { top: -420px; height: 460px; }   /* 결과판도 화면 위에서 로프로 내려온다 */
+.end-card .hang.l { left: 110px; } .end-card .hang.r { right: 110px; }
+.m-lab { font-weight: 700; font-size: 17px; letter-spacing: 3px; text-transform: uppercase; color: var(--cream-lo); text-shadow: 0 2px 0 var(--wood-ink); }
+#meter .slots { display: flex; gap: 8px; }
+#meter .slot { position: relative; width: 72px; height: 72px; }   /* 별 키움 (50 → 64) */
+#meter .slot svg { width: 100%; height: 100%; overflow: visible; fill: url(#stPit); stroke: none;
+  filter: drop-shadow(0 1.5px 0 rgba(255, 220, 170, .3)); }   /* 나무에 파인 별 자리: 위가 어둡고 아래 모서리에 빛 */
+#meter .slot .st-hl { fill: none !important; stroke: #FFFFFF !important; stroke-width: 1.5; stroke-linecap: round; opacity: 0; }
+#meter .slot.on svg { fill: url(#stGold); stroke: none;
+  filter: drop-shadow(0 3px 0 #B8620A) drop-shadow(0 4px 2px rgba(40, 16, 2, .45)); }
+#meter .slot.on .st-hl { opacity: .85; }
+#meter .slot.pop svg { animation: starPop .65s cubic-bezier(.3, 1.6, .5, 1); }
+#meter .slot .burst { position: absolute; inset: -18px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 236, 150, .95) 0 18%, rgba(255, 210, 80, .45) 40%, transparent 68%); }
+#meter .slot.pop .burst { animation: burst .65s ease-out; }
+@keyframes starPop { 0% { transform: scale(.2) rotate(-60deg); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes burst { 0% { opacity: 0; transform: scale(.3); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+
+/* ---------------------------------------------------------------- video */
+#videoPanel { left: 12px; top: 96px; width: 940px; }   /* 플레이어 키움 (824 → 940) */
+.vp-frame { position: relative; padding: 16px 16px 0; border-radius: 36px;
+  background:
+    repeating-linear-gradient(178deg, rgba(255, 255, 255, 0) 0 12px, rgba(255, 220, 170, .08) 12px 14px, rgba(0, 0, 0, 0) 14px 30px, rgba(0, 0, 0, .08) 30px 32px),
+    linear-gradient(180deg, var(--wood-hi) 0%, var(--wood) 40%, var(--wood-lo) 100%);
+  border: 3px solid var(--wood-ink);
+  box-shadow: inset 0 3px 0 rgba(255, 220, 170, .5), inset 0 -6px 0 rgba(0, 0, 0, .25), 0 8px 0 var(--wood-ink), 0 24px 50px rgba(0, 20, 10, .5); }
+.vp-screen { height: 509px; border-radius: 22px; background: #2E4A8E;
+  box-shadow: 0 0 0 4px var(--wood-ink), 0 0 0 7px rgba(255, 220, 170, .35); }
+.vp-screen::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 10px 30px rgba(0, 0, 0, .25); }
+#bigPlay { width: 132px; height: 132px; border-radius: 50%; color: var(--wood);
+  background: radial-gradient(120% 120% at 30% 20%, #FFFFFF 0%, var(--cream) 55%, var(--cream-lo) 100%);
+  border: 4px solid var(--wood-ink); box-shadow: 0 7px 0 var(--wood-ink), 0 18px 36px rgba(0, 0, 0, .45); }
+#bigPlay::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 4px solid rgba(255, 244, 218, .85); animation: playPulse 1.8s ease-out infinite; }
+@keyframes playPulse { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.vp-bar { height: 78px; gap: 16px; padding: 0 8px 4px; }
+#btnPlay { width: 56px; height: 56px; border-radius: 50%; color: var(--wood-ink);
+  background: radial-gradient(120% 120% at 30% 20%, #FFF7C8 0%, var(--gold) 50%, var(--gold-lo) 100%);
+  border: 3px solid var(--wood-ink); box-shadow: inset 0 -3px 0 rgba(160, 80, 0, .35), 0 4px 0 var(--wood-ink); }
+#btnPlay [data-icon] { width: 28px; height: 28px; }
+#btnPlay:active { translate: 0 3px; box-shadow: 0 1px 0 var(--wood-ink); }
+#seek { --trk-h: 16px; --knob: 32px; --trk-bg: #3A1D09; --trk-fill: linear-gradient(90deg, #FFE68A, var(--gold) 60%, var(--gold-lo));
+  --trk-shadow: inset 0 3px 4px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 220, 170, .35);
+  --knob-bg: radial-gradient(circle at 35% 30%, #FFFFFF, var(--cream) 60%, var(--cream-lo));
+  --knob-shadow: 0 0 0 3px var(--wood-ink), 0 4px 0 2px var(--wood-ink); }
+#seek::-webkit-slider-runnable-track { background: linear-gradient(90deg, #FFE68A, var(--gold) 60%, var(--gold-lo)) 0 0 / var(--p, 0%) 100% no-repeat, #3A1D09; }
+#time { min-width: 116px; font-weight: 700; font-size: 24px; color: var(--cream); text-shadow: 0 2px 0 var(--wood-ink); }
+#time i { font-size: 18px; }
+
+/* ---------------------------------------------------------------- capybara */
+#capy { left: 934px; top: 334px; width: 430px; height: 360px; rotate: -16deg; transform-origin: 50% calc(100% - 46px); }   /* 배경의 이끼 둑 비탈에 맞춰 눕는다 (바닥 가운데 x1125, y612) */
+#capy .c-body { position: absolute; left: 50%; bottom: 46px; width: 0; height: 0; transform-origin: 0 0; }
+#capy .cf { position: absolute; max-width: none; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
+#capy .cf.on { opacity: 1; }
+#capy .cf.fadein { z-index: 2; transition: opacity .28s ease; }
+#capy .cf.fadeout { transition: opacity .22s ease .06s; }
+#capy .blink { position: absolute; max-width: none; z-index: 3; opacity: 0; pointer-events: none;
+  clip-path: inset(34.8% 54.4% 65.2% 33.3%); }
+#capy[data-f="eyeopen"] .blink { opacity: 1; animation: aOpen .9s cubic-bezier(.5, 0, .3, 1) both, aLid 4.6s linear 1.6s infinite; }   /* 천천히 실눈을 뜬 뒤 깜빡/꾸벅 */
+@keyframes aOpen { 0%, 25% { clip-path: inset(34.8% 54.4% 52.7% 33.3%); } 100% { clip-path: inset(34.8% 54.4% 65.2% 33.3%); } }
+@keyframes aLid { 0%, 20% { clip-path: inset(34.8% 54.4% 65.2% 33.3%); animation-timing-function: ease-in; } 22%, 23.4% { clip-path: inset(34.8% 54.4% 52.7% 33.3%); animation-timing-function: ease-out; }
+  26%, 55% { clip-path: inset(34.8% 54.4% 65.2% 33.3%); animation-timing-function: cubic-bezier(.5, 0, .9, .7); } 67%, 81% { clip-path: inset(34.8% 54.4% 52.7% 33.3%); animation-timing-function: ease-out; }
+  83%, 100% { clip-path: inset(34.8% 54.4% 65.2% 33.3%); } }
+/* shadow on the moss: wide soft occlusion + tight contact under belly and paws, tinted moss-dark, follows the slope with #capy
+ * (no mix-blend: #capy is its own stacking context, multiply would only see transparency) */
+#capy .c-shadow { position: absolute; left: 50%; bottom: 0; width: 390px; height: 70px; margin-left: -195px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 26, 0, .78), rgba(8, 26, 0, .45) 50%, rgba(8, 26, 0, 0));
+  transition: width .3s cubic-bezier(.3, 1.3, .5, 1), margin-left .3s cubic-bezier(.3, 1.3, .5, 1), transform .3s; }
+#capy .c-shadow::after { content: ''; position: absolute; left: 7%; right: 7%; top: 8%; height: 46%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(4, 14, 0, .92), rgba(4, 14, 0, .55) 55%, rgba(4, 14, 0, 0)); filter: blur(1.5px); }   /* 배·발이 닿는 곳 */
+#capy:is([data-f="stretch"], [data-f="stretch2"], [data-f="awake"]) .c-shadow { width: 250px; margin-left: -120px; }   /* 앉으면 닿는 면이 좁아진다 */
+#capy .c-wrap { position: absolute; inset: 0; transform-origin: 50% calc(100% - 46px); }
+[data-stage="0"] #capy .c-wrap, [data-stage="1"] #capy .c-wrap, [data-stage="2"] #capy .c-wrap { animation: breathe 3.4s ease-in-out infinite; }   /* 깰 때까지 계속 숨쉬기 */
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.03); } }
+#capy.flinch .c-wrap { animation: flinch .2s ease-out; }
+@keyframes flinch { 0% { transform: scale(1); } 35% { transform: translateX(-4px) scale(1.05, .93); } 70% { transform: translateX(3px) scale(.98, 1.03); } 100% { transform: scale(1); } }
+#app #capy.swap:not(.stretch):not(.joy) .c-wrap { animation: swap .28s cubic-bezier(.3, 1.4, .5, 1); }   /* 그림이 바뀌는 순간을 찌그러짐으로 가림 */
+@keyframes swap { 0% { transform: scale(1.05, .93); } 100% { transform: scale(1); } }
+#capy.wiggle .c-wrap { animation: wiggle .9s ease-in-out; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-1.4deg); } 45% { transform: rotate(1.2deg); } 70% { transform: rotate(-.8deg); } }
+#capy.perk .c-wrap { animation: perk .7s cubic-bezier(.3, 1.3, .5, 1); }   /* 실눈 뜨며 고개를 살짝 든다 */
+@keyframes perk { 0% { transform: scale(1); } 35% { transform: translateY(-7px) scale(1.01, 1.025); } 100% { transform: scale(1); } }
+#capy.hop .c-wrap { animation: hop .6s cubic-bezier(.3, .7, .4, 1); }
+@keyframes hop { 0% { transform: scale(1); } 25% { transform: translateY(-16px) scale(.98, 1.04); } 55% { transform: translateY(0) scale(1.05, .95); } 80% { transform: scale(.99, 1.02); } 100% { transform: scale(1); } }
+#capy.hop .c-shadow { animation: shadowHop .6s ease; }
+@keyframes shadowHop { 25% { transform: scale(.85); } }
+#capy.stretch .c-wrap { animation: stretch .7s cubic-bezier(.3, .8, .4, 1.2); }
+[data-stage="3"] #capy:not(.stretch) .c-wrap { animation: reach 1.6s ease-in-out infinite; }
+@keyframes reach { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(.985, 1.03); } }
+@keyframes stretch { 0% { transform: scale(1.06, .9); } 45% { transform: scale(.95, 1.08); } 100% { transform: scale(1); } }
+#capy.joy .c-wrap { animation: joy 1.2s cubic-bezier(.3, .7, .4, 1); }
+@keyframes joy { 0% { transform: scale(1); } 15% { transform: translateY(-30px) scale(.96, 1.06); } 30% { transform: translateY(0) scale(1.06, .94); } 45% { transform: translateY(-16px) scale(.98, 1.03); } 60% { transform: translateY(0) scale(1.03, .97); } 75%, 100% { transform: scale(1); } }
+[data-stage="4"] #capy:not(.joy) .c-wrap { animation: happy 1.9s ease-in-out infinite; }
+@keyframes happy { 0%, 100% { transform: rotate(-1.2deg); } 12% { transform: translateY(-6px) rotate(-.4deg); } 24% { transform: rotate(0deg); } 36% { transform: translateY(-5px) rotate(.5deg); }
+  48% { transform: rotate(1.2deg); } 74% { transform: translateY(-1px) rotate(.3deg); } }
+
+#capy .zzz { position: absolute; left: 222px; top: 52px; width: 100px; height: 120px; pointer-events: none; transition: opacity .3s; }
+#capy .zzz span { position: absolute; left: 0; bottom: 0; font-family: var(--font-title); color: #F2FAFF; opacity: 0;
+  text-shadow: 0 3px 0 #1C5A82, 0 0 12px rgba(160, 220, 255, .55);   /* 뒤가 물빛이라 푸른 그림자 */ animation: zzz 3s ease-in-out infinite; }
+#capy .zzz span:nth-child(1) { font-size: 26px; }
+#capy .zzz span:nth-child(2) { font-size: 36px; animation-delay: 1s; }
+#capy .zzz span:nth-child(3) { font-size: 48px; animation-delay: 2s; }
+@keyframes zzz { 0% { opacity: 0; transform: translate(0, 0) rotate(-8deg); } 20% { opacity: 1; } 80% { opacity: .9; } 100% { opacity: 0; transform: translate(42px, -96px) rotate(10deg); } }   /* 귀 뒤에서 위-뒤쪽으로 */
+#app:not([data-stage="0"]) #capy .zzz { opacity: 0; }
+
+#capy .sparks { position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; }
+#capy .sparks i { position: absolute; width: 22px; height: 22px; margin: -11px; background: var(--gold);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: spark .9s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes spark { 0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(var(--s, 1)) rotate(140deg); opacity: 0; } }
+
+#hint { left: 1118px; top: 518px; }   /* 손끝이 귀 뒤 어깨(등) 털 위로 */
+
+/* ---------------------------------------------------------------- speech bubble */
+#speech { left: 928px; top: 300px; width: 340px; padding: 18px 22px; border-radius: 28px; text-align: center; transform-origin: 60% 120%;
+  font-weight: 700; font-size: 28px; line-height: 1.2; color: var(--wood-ink); background: #FFFFFF;
+  border: 3px solid var(--wood-ink); box-shadow: 0 6px 0 var(--wood-ink), 0 16px 30px rgba(0, 0, 0, .3); }
+#speech::after { content: ''; position: absolute; left: 41%; bottom: -22px; width: 30px; height: 30px; background: #FFFFFF;
+  border-right: 3px solid var(--wood-ink); border-bottom: 3px solid var(--wood-ink); transform: rotate(45deg) skew(8deg, 8deg); border-bottom-right-radius: 6px; }
+
+/* ---------------------------------------------------------------- navigation */
+#navPanel { right: 26px; top: 98px; width: 352px; padding: 12px; border-radius: 26px;
+  background: #FFFFFF; border: 3px solid var(--wood-ink); box-shadow: 0 6px 0 var(--wood-ink), 0 22px 40px rgba(0, 0, 0, .4); --row: 48px; }   /* 흰 바탕: 글자 가독성 */
+.nav-tabs { gap: 6px; padding: 5px; border-radius: 18px; background: #F2ECE4; box-shadow: inset 0 2px 4px rgba(90, 50, 10, .18); margin-bottom: 10px; }
+.nav-tabs button { height: 46px; border-radius: 14px; font-weight: 700; font-size: 19px; color: var(--wood); transition: background .2s, color .2s; }
+.nav-tabs button.on { color: var(--cream); background: linear-gradient(180deg, var(--wood-hi), var(--wood-lo)); box-shadow: inset 0 2px 0 rgba(255, 220, 170, .4), 0 3px 0 var(--wood-ink); }
+#navList { padding-right: 6px; }
+@supports (-moz-appearance: none) { #navList { scrollbar-color: var(--wood) #F2ECE4; } }
+#navList::-webkit-scrollbar { width: 12px; }
+#navList::-webkit-scrollbar-track { background: #F2ECE4; border-radius: 8px; }
+#navList::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--wood-hi), var(--wood)); border-radius: 8px; border: 2px solid #F2ECE4; }
+.nav-item { padding: 0 12px; border-radius: 14px; font-weight: 600; font-size: 19px; color: var(--wood-ink); }
+.nav-item .no { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700;
+  color: var(--wood); background: #F2ECE4; }
+.nav-item:hover:not(.off) { background: #F7F2EB; }
+.nav-item.sel { background: linear-gradient(180deg, #FFE27A, var(--gold)); box-shadow: inset 0 -3px 0 rgba(200, 120, 0, .35); font-weight: 700; }
+.nav-item.sel .no { background: var(--wood); color: var(--cream); }
+.nav-item.off { color: #B5A68E; }
+.nav-item.off .no { color: #C9BBA3; }
+.nav-item.snd { padding-left: 46px; font-size: 21px; }
+.nav-group { padding: 0 12px; border-radius: 14px; font-weight: 700; font-size: 18px; color: var(--wood-ink);
+  background: linear-gradient(180deg, #FCE7B8, var(--cream-lo)); box-shadow: 0 2px 0 rgba(90, 50, 10, .2); }
+
+/* ---------------------------------------------------------------- intro */
+.intro-dim { position: absolute; inset: 0; background: radial-gradient(80% 70% at 50% 45%, rgba(10, 40, 30, .1), rgba(5, 25, 18, .6)); backdrop-filter: blur(3px); }
+/* 인트로 중에도 카피바라와 이끼 둑은 흐림·어둡게 없이 그대로 보이게 (dim 은 bleed 만큼 밖으로 나가 있어 --bx/--by 를 더한다) */
+.intro-dim { -webkit-mask: radial-gradient(440px 320px at calc(1190px + 2 * var(--bx, 0px)) calc(570px + var(--by, 0px)), transparent 58%, #000 100%);
+  mask: radial-gradient(440px 320px at calc(1190px + 2 * var(--bx, 0px)) calc(570px + var(--by, 0px)), transparent 58%, #000 100%); }
+.sign { position: absolute; left: 50%; top: 40px; width: 860px; margin-left: -430px; text-align: center; transform-origin: 50% -200px; }
+.sign .logo { display: block; width: 100%; height: auto; -webkit-user-drag: none; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .4)); }   /* 사용자 로고 이미지 (assets/img/a/logo.webp) */
+[data-phase="intro"] .sign { animation: signDrop 1.3s cubic-bezier(.25, 1.35, .45, 1) both, signSway 3.4s ease-in-out 1.3s infinite; }
+@keyframes signDrop { 0% { transform: translateY(-560px) rotate(-6deg); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes signSway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(1.2deg); } }
+.sign .ribbon { position: relative; display: inline-flex; align-items: center; gap: 14px; margin-top: -30px; padding: 12px 34px; border-radius: 40px;
+  font-weight: 700; font-size: 26px; color: #FFFFFF; background: linear-gradient(180deg, #1F8A92, #0F5F69);
+  border: 3px solid #08363C; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), 0 6px 0 #08363C, 0 14px 24px rgba(0, 0, 0, .35); }
+.sign .ribbon svg { width: 28px; height: 28px; fill: var(--gold); filter: drop-shadow(0 2px 0 #08363C); }
+#btnStart { position: absolute; left: 50%; top: 452px; width: 360px; height: 150px; margin-left: -180px; padding: 0; background: none; border: 0;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .4)); animation: startIn .6s cubic-bezier(.3, 1.5, .5, 1) 1s both; transition: translate .1s, filter .15s; }
+#btnStart img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; }   /* 사용자 START 이미지 */
+#btnStart:hover { filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .45)) brightness(1.05); }
+#btnStart:active { translate: 0 5px; }
+@keyframes startIn { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+#btnStart .count { --cd-bg: rgba(255, 244, 218, .25); --cd-fg: var(--cream); bottom: -14px; }
+
+/* ---------------------------------------------------------------- ending */
+.end-dim { position: absolute; inset: 0; background: radial-gradient(70% 70% at 35% 50%, rgba(5, 25, 18, .35), rgba(5, 25, 18, .65)); }
+.end-card { position: absolute; left: 442px; top: 392px; width: 560px; translate: -50% -50%; }
+/* result board: same wood as the sound board (grain, dark outline, inner light edge, gold nails) */
+.end-board { position: relative; z-index: 1; padding: 40px 40px 46px; text-align: center; }   /* 판자 모양은 위 plank 규칙 */
+.end-board::before { content: ''; position: absolute; inset: 20px 22px 28px; pointer-events: none;   /* 네 귀퉁이 못 */
+  background:
+    radial-gradient(circle at 8px 8px, #FFF1B8 0 1.8px, #F2B847 4.4px, var(--gold-lo) 6.6px, rgba(60, 28, 6, .75) 7.2px, transparent 8px) 0 0 / 17px 18px no-repeat,
+    radial-gradient(circle at 8px 8px, #FFF1B8 0 1.8px, #F2B847 4.4px, var(--gold-lo) 6.6px, rgba(60, 28, 6, .75) 7.2px, transparent 8px) 100% 0 / 17px 18px no-repeat,
+    radial-gradient(circle at 8px 8px, #FFF1B8 0 1.8px, #F2B847 4.4px, var(--gold-lo) 6.6px, rgba(60, 28, 6, .75) 7.2px, transparent 8px) 0 100% / 17px 18px no-repeat,
+    radial-gradient(circle at 8px 8px, #FFF1B8 0 1.8px, #F2B847 4.4px, var(--gold-lo) 6.6px, rgba(60, 28, 6, .75) 7.2px, transparent 8px) 100% 100% / 17px 18px no-repeat; border-radius: 0; }
+#ending.show .end-card { animation: cardIn .7s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes cardIn { from { transform: scale(.4) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+.end-title { font-family: var(--font-title); font-size: 76px; line-height: 1; color: var(--cream);   /* 나무판 음가 글자와 같은 크림색 + 짙은 그림자 */
+  text-shadow: 0 4px 0 var(--wood-ink), 0 0 22px rgba(255, 210, 120, .35); padding-bottom: 20px;
+  border-bottom: 3px solid rgba(40, 18, 4, .34); box-shadow: 0 2px 0 rgba(255, 220, 170, .16); }   /* 홈 파인 구분선 */
+.end-stars { display: flex; justify-content: center; gap: 14px; margin: 26px 0 28px; }
+.end-stars svg { width: 82px; height: 82px; overflow: visible; fill: url(#stGold); stroke: none;   /* 나무판 별과 같이: 선 없이 금색 그라데이션 + 반짝임 */
+  filter: drop-shadow(0 4px 0 #B8620A) drop-shadow(0 6px 3px rgba(60, 26, 4, .35)); }   /* 번지는 빛 없이 또렷하게: 아래 두께 + 짧은 그림자만 */
+.end-stars .st-hl { fill: none; stroke: #FFFFFF; stroke-width: 1.5; stroke-linecap: round; opacity: .85; }
+.end-stars svg:nth-child(2) { width: 100px; height: 100px; margin-top: -16px; }
+#ending.show .end-stars svg { animation: starPop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+#ending.show .end-stars svg:nth-child(1) { animation-delay: .35s; }
+#ending.show .end-stars svg:nth-child(2) { animation-delay: .55s; }
+#ending.show .end-stars svg:nth-child(3) { animation-delay: .75s; }
+.end-btns { display: flex; justify-content: center; gap: 20px; }
+.round.big { position: relative; width: 84px; height: 84px; }
+.round.big [data-icon] { width: 40px; height: 40px; }
+.cta { height: 84px; padding: 0 30px 0 38px; border-radius: 42px; display: flex; align-items: center; gap: 12px; font-family: var(--font-title); font-size: 34px; letter-spacing: 1px; color: #FFFFFF;
+  text-shadow: 0 3px 0 rgba(120, 50, 0, .6); background: linear-gradient(180deg, #FFB547 0%, #FF8A1F 55%, #E8650C 100%); border: 4px solid #6E2A00;
+  box-shadow: inset 0 4px 0 rgba(255, 240, 200, .55), 0 7px 0 #6E2A00, 0 14px 24px rgba(0, 0, 0, .35); }
+.cta [data-icon] { width: 36px; height: 36px; }
+.cta [data-icon] svg { stroke-width: 3; }
+.cta:active { translate: 0 4px; }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -40px; left: var(--x); width: var(--w, 16px); height: calc(var(--w, 16px) * .6); background: var(--c); border-radius: 3px;
+  animation: fall var(--t, 3s) linear var(--dl, 0s) infinite; }
+@keyframes fall { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(var(--dx, 40px), 900px) rotate(720deg); } }
