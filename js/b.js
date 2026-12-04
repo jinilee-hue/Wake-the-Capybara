@@ -14,28 +14,24 @@ window.WTC_VIEW = (() => {
 
   /* ---------------------------------------------------------------- the painting covers the whole screen */
   const IMW = 1286, IMH = 800;
-  // 온천 안쪽(돌담 띠 안으로 조금 들어간 선) — 그림 좌표. 플레이어 선은 이 안에서 지워진다
-  // 선이 지워지는 경계는 돌 '안쪽'(돌 윤곽보다 아래)에 둔다 — 선은 돌 윤곽까지 내려오고, 그 아래는 앞의 돌 레이어가 덮는다
-  const POOL_IN = [[650, 812], [668, 770], [706, 738], [722, 712], [756, 693], [764, 668], [776, 646], [790, 612], [805, 594],
-    [832, 580], [860, 572], [905, 570], [1000, 570], [1000, 812]];
-  const worldFront = $('.world-front'), vf = $('.vp-frame'), rocks = $('.world-front .rocks-front');
+  // 온천 돌담의 바깥 윤곽(밤·아침 그림을 합친 것, 그림 좌표) — 플레이어 테두리 선은 이 윤곽 바로 앞에서 부드럽게 사라진다
+  // (피드백 ⑥ '겹치지 않게': 선이 돌 밑으로 파고들지 않음)
+  const POOL = [[539.4,793.1],[545.0,799.4],[1284.1,799.4],[1285.4,598.4],[1274.1,587.7],[1257.7,581.5],[1250.8,567.6],[1238.3,555.1],[1225.1,546.3],[1224.5,542.5],[1230.7,536.3],[1220.7,526.2],[1073.1,526.2],[1068.7,530.6],[1060.6,529.3],[1057.4,526.2],[1045.5,526.2],[1043.0,528.7],[1031.7,527.5],[1029.2,530.0],[1024.2,526.2],[1016.0,526.2],[1012.9,529.3],[1009.7,526.2],[938.8,526.2],[935.0,530.0],[931.2,526.2],[887.9,526.2],[884.8,529.3],[881.6,526.2],[811.9,526.2],[809.4,528.7],[806.9,526.2],[784.9,526.2],[782.4,528.7],[779.3,526.2],[752.9,526.2],[725.3,553.8],[735.3,563.9],[778.0,562.6],[782.4,558.2],[786.8,562.0],[806.9,561.4],[810.0,558.2],[813.2,561.4],[823.2,561.4],[821.3,563.9],[796.8,568.3],[780.5,573.9],[757.3,594.0],[747.9,619.8],[747.2,630.4],[736.6,638.0],[722.7,651.8],[715.2,681.3],[717.1,698.9],[688.2,711.4],[670.0,715.8],[664.3,720.9],[639.2,718.4],[622.3,725.3],[603.4,743.5],[592.8,742.8],[585.2,745.4],[570.8,759.8],[565.1,772.4],[555.1,775.5]];
+  const vf = $('.vp-frame');
   const fitWorld = () => {
     const s = Math.min(innerWidth / 1280, innerHeight / 800);
     const bx = Math.max(0, (innerWidth / s - 1280) / 2) + 1, by = Math.max(0, (innerHeight / s - 800) / 2) + 1;
     const W = 1280 + 2 * bx, H = 800 + 2 * by, k = Math.max(W / IMW, H / IMH);
     const tx = -bx + (W - IMW * k) / 2, ty = -by + (H - IMH * k) / 2;
-    world.style.transform = worldFront.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-    // pool interior → the frame's own coordinates (stage px = world * k + t), cut out with an even-odd path
-    const [fx, fy, fw, fh] = (el => { let x = 0, y = 0, e = el; while (e && e.id !== 'app') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; })(vf);
-    const pts = POOL_IN.map(([x, y]) => `${(x * k + tx - fx).toFixed(1)} ${(y * k + ty - fy).toFixed(1)}`);
-    vf.style.setProperty('--fclip', `path(evenodd, "M-40 -40H${fw + 40}V${fh + 40}H-40Z M${pts.join(' L')} Z")`);
-    // the rocks must never cover the video itself: cut the screen rectangle out of the rock layer (rock-local px)
-    // layout position (offsets ignore the entrance animation's transform, which getBoundingClientRect would include)
-    const box = el => { let x = 0, y = 0, e = el; while (e && e.id !== 'app') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; };
-    const [sx, sy, sw, sh] = box($('.vp-screen'));
-    const R = (X, Y) => [(X - tx) / k - 600, (Y - ty) / k - 538];
-    const [x0, y0] = R(sx, sy), [x1, y1] = R(sx + sw, sy + sh);
-    rocks.style.clipPath = `path(evenodd, "M0 0H350V400H0Z M${x0.toFixed(1)} ${y0.toFixed(1)}H${x1.toFixed(1)}V${(y1 + 2).toFixed(1)}H${x0.toFixed(1)}Z")`;
+    world.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+    // frame-local mask: white everywhere, the pool outline blurred out (layout offsets ignore the entrance transform)
+    let fx = 0, fy = 0, e = vf; while (e && e.id !== 'app') { fx += e.offsetLeft; fy += e.offsetTop; e = e.offsetParent; }
+    const fw = vf.offsetWidth, fh = vf.offsetHeight;
+    const d = 'M' + POOL.map(([x, y]) => `${(x * k + tx - fx).toFixed(1)} ${(y * k + ty - fy).toFixed(1)}`).join('L') + 'Z';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${fw}" height="${fh}"><defs><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>`
+      + `<mask id="m"><rect x="-60" y="-60" width="${fw + 120}" height="${fh + 120}" fill="#fff"/><path d="${d}" fill="#000" filter="url(#b)"/></mask></defs>`
+      + `<rect width="${fw}" height="${fh}" fill="#fff" mask="url(#m)"/></svg>`;
+    vf.style.setProperty('--fmask', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   };
   addEventListener('resize', fitWorld); fitWorld();
 
@@ -81,7 +77,7 @@ window.WTC_VIEW = (() => {
   spr.appendChild(fin);
 
   // the third yuzu ends up sitting on the towel
-  const hat = document.createElement('img'); hat.src = `${IMG}yuzu.webp`; hat.alt = '';
+  const hat = document.createElement('img'); hat.src = `${IMG}yuzu.webp`; hat.alt = ''; hat.className = 'yz-hat';
   Object.assign(hat.style, { position: 'absolute', left: 0, top: 0, width: '56px', zIndex: 4, opacity: 0, pointerEvents: 'none', transition: 'transform .3s cubic-bezier(.3,1.3,.5,1)' });
   wrap.appendChild(hat);
   let cur = null, body = 'front';
@@ -213,7 +209,7 @@ window.WTC_VIEW = (() => {
     }
   };
   // ending stars + meter slots → the yuzu picture
-  document.querySelectorAll('.end-stars svg, #meter .yz').forEach(s => { const im = new Image(); im.src = `${IMG}yuzu.webp`; im.alt = ''; if (s.classList.contains('yz')) im.className = 'yz'; s.replaceWith(im); });
+  document.querySelectorAll('.end-stars svg').forEach(s => { const im = new Image(); im.src = `${IMG}yuzu.webp`; im.alt = ''; s.replaceWith(im); });
 
   return {
     reset() {
@@ -254,5 +250,8 @@ window.WTC_VIEW = (() => {
       setTimeout(() => put('spl', `${IMG}splash.webp`, 1028, 700, 760, 220), 260);
     },
     ending() {},                                       // 결과 화면: 떨어지는 유자 파티클 없음
+    hintOnEnd: true,                                   // 피드백 ①: 영상이 끝나는 순간 카피바라 위에 손가락
+    noSpeech: true,                                    // 피드백 ④: 깨어났을 때 멘트(말풍선·음성) 없음
+    wakeMs: 2600,                                      // 깸 → 정답 효과음: 아침으로 밝아지는 동안 (피드백 ③)
   };
 })();

@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=1202v">
-<link rel="stylesheet" href="css/b.css?v=1206b">
+<link rel="stylesheet" href="css/b.css?v=1204a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -31,6 +31,8 @@
   <div class="scene">
     <div class="world">
       <img class="bg" src="assets/img/b/bg.webp?v=tone1" alt="" draggable="false">
+      <div class="bg-pool"></div>   <!-- 밤 온천만 더 쨍하게 (피드백 ⑥) -->
+      <img class="bg-day" src="assets/img/b/bg_day.webp?v=1" alt="" draggable="false">   <!-- 깨는 순간부터 아침 (피드백 ③) -->
       <div class="twinkle"></div>
       <div class="glow lantern"></div>
       <div class="glow moon"></div>
@@ -49,11 +51,13 @@
 
   <!-- top -->
   <button id="btnSound" class="ui round" style="--d:.05s" aria-label="Background music"><i data-icon="sound"></i></button>
-  <div id="meter" class="ui" style="--d:.3s" aria-label="Wake Meter 0 of 3">
+  <!-- Wake Meter: 카피바라 옆 작은 유자 3개, 정답마다 하나씩 노랗게 + 목표 글자 (피드백 ②) -->
+  <div id="meter" class="ui" style="--d:.3s;--from:16px" aria-label="Wake Meter 0 of 3">
+    <span class="m-lab">Wake Meter</span>
     <div class="slots">
-      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
-      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
-      <span class="slot"><svg class="yz"><use href="#yuzu"/></svg><i class="ok" data-icon="check"></i></span>
+      <span class="slot"><img class="yz" src="assets/img/b/yuzu.webp" alt="" draggable="false"><b class="target-letter">a</b></span>
+      <span class="slot"><img class="yz" src="assets/img/b/yuzu.webp" alt="" draggable="false"><b class="target-letter">a</b></span>
+      <span class="slot"><img class="yz" src="assets/img/b/yuzu.webp" alt="" draggable="false"><b class="target-letter">a</b></span>
     </div>
   </div>
   <button id="btnNav" class="ui round" style="--d:.18s" aria-label="Lessons menu" aria-expanded="false"><i data-icon="menu"></i></button>
@@ -84,9 +88,6 @@
     </div>
   </div>
 
-  <!-- 플레이어 앞에 놓이는 왼쪽 돌담: 테두리 선이 이 돌 뒤로 들어간다 (그림과 같은 변환) -->
-  <div class="world-front"><img class="rocks-front" src="assets/img/b/rocks_front.webp?v=r3" alt="" draggable="false"></div>
-
   <!-- intro -->
   <div id="intro">
     <div class="intro-dim"></div>
@@ -108,7 +109,7 @@
     </div>
   </div>
 </div>
-<script src="js/b.js?v=1207a"></script>
-<script src="js/core.js?v=1207b"></script>
+<script src="js/b.js?v=1204a"></script>
+<script src="js/core.js?v=1204a"></script>
 </body>
 </html>

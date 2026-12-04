@@ -225,6 +225,9 @@
   };
   vid.addEventListener('pause', onStop);
   vid.addEventListener('ended', onStop);
+  vid.addEventListener('ended', () => {                                           // 시안 옵션 hintOnEnd: 영상이 끝나는 순간 손가락 힌트 (기본은 3초 뒤)
+    if (V().hintOnEnd && canHint()) { clearTimeout(hintT); showHint(); }
+  });
   bigPlay.addEventListener('click', () => { vid.currentTime = 0; vid.play().catch(() => {}); });   // 중앙 ▶: 처음부터
   btnPlay.addEventListener('click', () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); });   // 하단 ▶: 현재 위치부터
   seek.addEventListener('pointerdown', () => { dragging = true; });
@@ -300,8 +303,7 @@
     setStage(4); setPhase('done'); S.busy = true; hideHint();
     V().awake && V().awake();
     ducked = true; syncBgm();
-    speech.classList.add('show');
-    play(SFX.thanks);                                                             // "Thank you! See you next time."
+    const quiet = !!V().noSpeech;                                                 // 시안 옵션: 깨어났을 때 멘트(말풍선·음성) 없음
     let went = false;
     const toCorrect = () => {
       if (went) return; went = true;
@@ -309,8 +311,12 @@
       later(() => { speech.classList.remove('show'); }, 900);
       later(showEnding, 1500);
     };
-    SFX.thanks.onended = toCorrect;
-    later(toCorrect, 3200);                                                       // 음성이 막혀도 진행
+    if (!quiet) {
+      speech.classList.add('show');
+      play(SFX.thanks);                                                           // "Thank you! See you next time."
+      SFX.thanks.onended = toCorrect;
+    }
+    later(toCorrect, quiet ? (V().wakeMs || 2200) : 3200);                        // 음성이 막혀도 진행
   }
 
   /* ---------------------------------------------------------------- ending */
