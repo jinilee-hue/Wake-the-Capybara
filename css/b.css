@@ -17,39 +17,37 @@
 }
 
 /* ---------------------------------------------------------------- world = the painting (b.js scales it to cover the screen) */
-.scene .world { position: absolute; inset: auto; left: 0; top: 0; width: 1286px; height: 800px; transform-origin: 0 0; }
+.scene .world { position: absolute; inset: auto; left: 0; top: 0; width: 1433px; height: 800px; transform-origin: 0 0; }
 .world > * { position: absolute; }
-.world .bg { left: 0; top: 0; width: 1286px; height: 800px; display: block; user-select: none; -webkit-user-drag: none;
-  filter: brightness(var(--lit, .94)) saturate(var(--sat, 1)); transition: filter 1.4s ease; }
+.world .bg { left: 0; top: 0; width: 1433px; height: 800px; display: block; user-select: none; -webkit-user-drag: none;
+ }
 /* 깨기 전까지는 밤 그대로, 깨는 순간부터 같은 장면의 아침 그림으로 2.4초 동안 밝아진다 (피드백 ③) */
-.world .bg-day { left: 0; top: 0; width: 1286px; height: 800px; display: block; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
+.world .bg-day { left: 0; top: 0; width: 1433px; height: 800px; display: block; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
 #app[data-stage="4"] .world .bg-day { opacity: 1; transition: opacity 2.4s ease-in-out; }
-#app[data-stage="4"] { --lit: 1; --psat: 1; --pcon: 1; }
 #app[data-stage="4"] .world .twinkle, #app[data-stage="4"] .world .moon, #app[data-stage="4"] .world .lantern { opacity: 0; transition: opacity 1.6s; }
 #app[data-stage="4"] .world .steam { opacity: .55; transition: opacity 2s; }
-/* 온천(물·돌·뜬 유자)만 더 쨍하게: 같은 그림을 온천 모양으로 잘라 채도를 올려 겹친다 (피드백 ⑥) */
-.world .bg-pool { left: 0; top: 0; width: 1286px; height: 800px; pointer-events: none;
-  background: url(../assets/img/b/bg.webp?v=tone1) 0 0 / 100% 100% no-repeat;
-  -webkit-mask: url(../assets/img/b/pool_mask.webp?v=1) 0 0 / 100% 100% no-repeat; mask: url(../assets/img/b/pool_mask.webp?v=1) 0 0 / 100% 100% no-repeat;
-  filter: brightness(var(--lit, .94)) saturate(1.6) contrast(1.06); }
-.world .twinkle { left: 0; top: 0; width: 1286px; height: 360px; pointer-events: none; }
+/* 온천 = 따로 받은 그림 (75 %), 밤 그림 위에 아침 그림이 겹쳐 있다가 깰 때 같이 밝아진다 */
+.world .onsen { left: 931px; top: 489px; width: 515px; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
+.world .onsen-day { opacity: 0; }
+#app[data-stage="4"] .world .onsen-day { opacity: 1; transition: opacity 2.4s ease-in-out; }
+.world .twinkle { left: 0; top: 0; width: 1433px; height: 360px; pointer-events: none; }
 .twinkle i { position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #FFF4C8; box-shadow: 0 0 8px 2px rgba(255, 236, 160, .7);
   animation: tw var(--t) ease-in-out var(--dl) infinite; }
 @keyframes tw { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
 .world .glow { pointer-events: none; border-radius: 50%; mix-blend-mode: screen; }
-.world .lantern { left: 1135px; top: 466px; width: 80px; height: 80px; background: radial-gradient(closest-side, rgba(255, 214, 120, .55), rgba(255, 190, 90, 0));
+.world .lantern { left: 1306px; top: 517px; width: 60px; height: 60px; background: radial-gradient(closest-side, rgba(255, 214, 120, .55), rgba(255, 190, 90, 0));
   animation: flicker 3.2s ease-in-out infinite; }
 @keyframes flicker { 0%, 100% { opacity: .7; transform: scale(1); } 40% { opacity: 1; transform: scale(1.08); } 70% { opacity: .82; } }
-.world .moon { left: 816px; top: 190px; width: 120px; height: 120px; background: radial-gradient(closest-side, rgba(255, 246, 210, .35), rgba(255, 246, 210, 0));
+.world .moon { left: 930px; top: 212px; width: 100px; height: 100px; background: radial-gradient(closest-side, rgba(255, 246, 210, .35), rgba(255, 246, 210, 0));
   animation: flicker 6s ease-in-out infinite; }
-.world .steam { left: 0; top: 0; width: 1286px; height: 800px; pointer-events: none; }
-.steam i { position: absolute; left: var(--x); top: 600px; width: 110px; height: 110px; border-radius: 50%;
+.world .steam { left: 0; top: 0; width: 1433px; height: 800px; pointer-events: none; }
+.steam i { position: absolute; left: var(--x); top: 592px; width: 84px; height: 84px; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0)); filter: blur(5px);
   animation: steam 5.5s ease-in infinite; animation-delay: var(--d); }
 @keyframes steam { 0% { opacity: 0; transform: translateY(30px) scale(.6); } 30% { opacity: .85; } 100% { opacity: 0; transform: translateY(-210px) scale(1.9); } }
 
 /* ---------------------------------------------------------------- yuzu on the tree (one ripens per tap) */
-.world .fruits { left: 0; top: 0; width: 1286px; height: 800px; pointer-events: none; z-index: 3; }
+.world .fruits { left: 0; top: 0; width: 1433px; height: 800px; pointer-events: none; z-index: 3; }
 .fruit { position: absolute; width: 64px; height: calc(var(--stem) + 68px); margin-left: -32px; transform-origin: 50% 0; animation: hang 3.4s ease-in-out infinite; }
 .fruit:nth-child(2) { animation-delay: -1.1s; } .fruit:nth-child(3) { animation-delay: -2.2s; }
 .fruit::before { content: ''; position: absolute; left: 50%; top: -2px; width: 4px; height: calc(var(--stem) + 8px); margin-left: -2px; border-radius: 2px; background: #4A3322; box-shadow: 0 0 0 1px rgba(40, 24, 16, .35); }
@@ -62,7 +60,7 @@
 .fruit.gone::before { opacity: 0; }
 
 /* ---------------------------------------------------------------- capybara in the pool */
-#capy { left: 888px; top: 360px; width: 400px; height: 420px; z-index: 4; }
+#capy { left: 1106px; top: 424.5px; width: 400px; height: 420px; z-index: 4; scale: 0.75; transform-origin: 0 0; }   /* 온천과 같이 75 % */
 #capy .c-wrap { position: absolute; inset: 0; transform-origin: 200px 330px; }
 #capy .c-spr { filter: saturate(1.35) contrast(1.05); }   /* 카피바라 색감 쨍하게 */
 #capy .yz-hat, .fx img { filter: saturate(1.35) contrast(1.04); }
@@ -83,10 +81,9 @@
 @keyframes zzz { 0% { opacity: 0; transform: translate(-10px, 30px) scale(.6) rotate(-8deg); } 25% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; transform: translate(30px, -60px) scale(1.05) rotate(6deg); } }
 /* water in front of the body: the painting itself, cut at the water line, slightly see-through */
 #capy .c-water { position: absolute; left: 0; top: 322px; width: 400px; height: 106px; z-index: 5; pointer-events: none;
-  background: url(../assets/img/b/bg.webp?v=tone1) -888px -682px / 1286px 800px no-repeat;
-  filter: brightness(var(--lit, .94)) saturate(var(--psat, 1.6)) contrast(var(--pcon, 1.06)); transition: filter 2.4s ease; opacity: .93;
+  background: url(../assets/img/b/onsen_night.webp?v=1) -233.3px -236.0px / 686.7px 423.5px no-repeat;
   clip-path: path('M0 2Q200 34 400 2V106H0Z'); }   /* 수면 앞 가장자리 = 앞쪽 물결과 같은 아래로 처진 곡선 */
-#capy .c-water::after { content: ''; position: absolute; inset: 0; opacity: 0; background: url(../assets/img/b/bg_day.webp?v=1) -888px -682px / 1286px 800px no-repeat; }
+#capy .c-water::after { content: ''; position: absolute; inset: 0; opacity: 0; background: url(../assets/img/b/onsen_day.webp?v=1) -233.3px -236.0px / 686.7px 423.5px no-repeat; }
 #app[data-stage="4"] #capy .c-water::after { opacity: 1; transition: opacity 2.4s ease-in-out; }
 #capy .c-rings { position: absolute; left: 200px; top: 328px; width: 0; height: 0; z-index: 6; pointer-events: none; }
 #capy .c-rings i { position: absolute; left: -130px; top: -16px; width: 260px; height: 32px; border-radius: 50%; border: 2px solid rgba(235, 250, 255, .6);
@@ -117,7 +114,7 @@
 #app[data-stage="4"] #capy:not(.a-joy) .c-wrap { animation: breathe 3s ease-in-out infinite; }
 
 /* fx layer: sparkle, splash */
-.world .fx { left: 0; top: 0; width: 1286px; height: 800px; z-index: 7; pointer-events: none; }
+.world .fx { left: 0; top: 0; width: 1433px; height: 800px; z-index: 7; pointer-events: none; }
 .fx .spk { position: absolute; width: 96px; margin: -40px 0 0 -48px; animation: spk .55s cubic-bezier(.2, .9, .3, 1.3) forwards; }
 @keyframes spk { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 30% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1) translateY(-14px); } }
 .fx .spl { position: absolute; width: 200px; translate: -50% -80%; transform-origin: 50% 90%; animation: spl .7s cubic-bezier(.2, .8, .3, 1) forwards; }
@@ -137,7 +134,8 @@
 #btnNav.on { background: radial-gradient(120% 120% at 30% 22%, #FFE39A, var(--done) 60%, #E8A93E); color: var(--text); }
 
 /* Wake Meter (피드백 ②): 카피바라 옆 흰 알약 — 'Wake Meter' + 작은 유자 3개, 정답마다 하나씩 노랗게 익고 목표 글자가 또렷해진다 */
-#meter { left: 556px; top: 700px; height: 60px; padding: 0 12px 0 20px; border-radius: 30px; display: flex; align-items: center; gap: 10px; z-index: 21;
+#meter { left: auto; right: calc(230px - var(--bx, 2px)); top: 25px; height: 60px;   /* 상단 버튼 줄: 메뉴 버튼 바로 왼쪽 (8px 간격) */
+  padding: 0 12px 0 20px; border-radius: 30px; display: flex; align-items: center; gap: 10px; z-index: 21;
   background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 3px var(--lav), 0 6px 14px rgba(10, 8, 40, .4); }
 #meter .m-lab { font-family: var(--font-ui); font-weight: 700; font-size: 19px; color: var(--btn); white-space: nowrap; }
 #meter .slots { display: flex; gap: 4px; }
@@ -152,7 +150,7 @@
 @keyframes slotPop { 0% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-8deg); } 100% { transform: scale(1); } }
 
 /* ---------------------------------------------------------------- target noren (asset banner, letters written live) */
-#badge { left: 24px; top: 31px; width: 236px; height: 128px; z-index: 22; }   /* 막대가 플레이어 위쪽 선에 걸치게 */
+#badge { left: 24px; top: 89px; width: 236px; height: 128px; z-index: 22; }   /* 막대가 플레이어 위쪽 선에 걸치게 */
 #badge .rod, #badge .noren > i:not(.mid) { display: none; }
 #badge .noren { position: absolute; inset: 0; background: url(../assets/img/b/noren.webp?v=lav1) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgba(10, 8, 40, .45));
   transform-origin: 50% 8%; animation: sway 4.5s ease-in-out infinite; }
@@ -166,7 +164,7 @@
 /* ---------------------------------------------------------------- player — the asset's hand-drawn frame, one image (no 9-slice seams),
  * soft edge, 2x; its painted navy inside stays. Measured thickest rim (source 945×572): top 34 · bottom 40 · left 32 · right 31
  * → at 930×610: 36 / 43 / 31.5 / 30.5 px, plus 7px so the video never touches the drawn inner line */
-#videoPanel { left: 8px; top: 33px; width: 942px; }   /* 영상 16:9(865×487) — 오른쪽 끝은 카피바라 앞에서 멈춤 */
+#videoPanel { left: 8px; top: 91px; width: 942px; }   /* Wake Meter 가 위로 올라가 그 아래로 내림 */   /* 영상 16:9(865×487) — 오른쪽 끝은 카피바라 앞에서 멈춤 */
 .vp-frame { position: relative; height: 653px; padding: 45px 38px 48px 39px; isolation: isolate; }   /* 안쪽 선과 영상·바 사이 위·아래·좌·우 모두 11px */
 /* 테두리 선은 별도 층: 온천 돌담 윤곽(밤·아침 합친 것) 앞에서 흐려져 사라진다 — b.js fitWorld 가 마스크를 만든다 */
 .vp-frame::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -190,7 +188,7 @@
 #seek { filter: drop-shadow(0 1px 2px rgba(20, 16, 50, .45)); }
 
 /* ---------------------------------------------------------------- hint + speech (inside the world) */
-#hint { left: 1112px; top: 500px; z-index: 8; }   /* 손끝 = 카피바라 머리(수건 옆) */
+#hint { left: 1266px; top: 636px; z-index: 8; }   /* 손끝 = 카피바라 오른쪽 볼 (눈 바로 아래) — 눈은 가리지 않게 */
 #speech { left: 958px; top: 298px; width: 318px; padding: 16px 20px; border-radius: 26px; text-align: center; transform-origin: 55% 120%; z-index: 9;
   font-family: var(--font-letter); font-weight: 700; font-size: 27px; line-height: 1.2; color: var(--text);
   background: #FFFFFF; border: 3px solid var(--btn); box-shadow: 0 6px 0 rgba(79, 63, 120, .35), 0 16px 30px rgba(10, 8, 40, .4); }
