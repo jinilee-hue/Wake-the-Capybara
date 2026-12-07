@@ -192,7 +192,7 @@
 #bigPlay { width: 120px; height: 120px; border-radius: 50%; color: #3A2F68; background: rgba(255, 255, 255, .94); box-shadow: 0 10px 26px rgba(10, 8, 40, .45); }
 #bigPlay::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .7); animation: playPulse 1.8s ease-out infinite; }
 @keyframes playPulse { 0% { transform: scale(.85); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
-.vp-bar { height: 66px; gap: 12px; padding: 0 150px 2px 6px; margin: 8px 0 0;   /* 오른쪽 150px 비움: 시간 글자가 돌담 위로 가지 않게 */ border-radius: 12px 12px 18px 18px; background: none; }   /* 바 배경 없음: 프레임 안쪽 남색 위에 바로 */
+.vp-bar { height: 66px; gap: 12px; padding: 0 22px 2px 6px; margin: 8px 0 0;   /* 온천이 작아져 바를 늘림: 시간 글자는 온천 돌 앞 ~16px 에서 끝난다 */ border-radius: 12px 12px 18px 18px; background: none; }   /* 바 배경 없음: 프레임 안쪽 남색 위에 바로 */
 #btnPlay { width: 50px; height: 50px; border-radius: 50%; color: #3A2F68; background: #FFFFFF; box-shadow: 0 3px 8px rgba(10, 8, 40, .35); margin-left: 8px; }
 #btnPlay [data-icon] { width: 24px; height: 24px; }
 #btnPlay:active { translate: 0 2px; }
