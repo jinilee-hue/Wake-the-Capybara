@@ -150,7 +150,7 @@ window.WTC_VIEW = (() => {
   });
 
   /* ---------------------------------------------------------------- finale helpers */
-  const CAPY = [1106, 424.5], CS = 0.75;                 // #capy's world position + scale (CSS)
+  const CAPY = [1074, 424.5], CS = 0.75;                 // #capy's world position + scale (CSS)
   const headTop = () => { const h = headAt(); return [CAPY[0] + h.x * CS, CAPY[1] + (h.y - 120 * h.sc * .42 + 6) * CS]; };
   let actx = null;
   const boing = (p = 1) => {
@@ -184,7 +184,7 @@ window.WTC_VIEW = (() => {
       put('spk', `${IMG}sparkle.webp`, tx + 40, ty - 10, 600);
       if (i < 2) {                                     // bounces off into the water
         // 1st → open water left of the face, 2nd → the water in front, right of the chin (the right rim is rocks)
-        const wx = i ? tx + 22 : tx - 92, wy = i ? 720 : 682, r0 = 140 + i * 50;
+        const wx = i ? tx + 22 : tx - 80, wy = i ? 720 : 682, r0 = 140 + i * 50;
         const b = f.animate([
           { transform: `translate(${tx - x}px, ${ty - y - 54}px) rotate(${r0}deg)` },
           { transform: `translate(${(tx + wx) / 2 - x}px, ${ty - y - 100}px) rotate(${r0 + 120}deg)`, offset: .4, easing: 'ease-in' },
@@ -246,8 +246,8 @@ window.WTC_VIEW = (() => {
     },
     awake() {                                          // 깸: 또렷한 눈으로 돌아와 웃으며 깜빡깜빡, 귀 살랑
       show('open'); once('a-joy', 900); life('calm', 'awake');
-      put('spl', `${IMG}splash.webp`, 1256, 672, 760, 225); sfx('splash');
-      setTimeout(() => put('spl', `${IMG}splash.webp`, 1211, 680, 760, 165), 260);
+      put('spl', `${IMG}splash.webp`, 1224, 672, 760, 225); sfx('splash');
+      setTimeout(() => put('spl', `${IMG}splash.webp`, 1179, 680, 760, 165), 260);
     },
     ending() {},                                       // 결과 화면: 떨어지는 유자 파티클 없음
     hintOnEnd: true,                                   // 피드백 ①: 영상이 끝나는 순간 카피바라 위에 손가락
