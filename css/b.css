@@ -28,6 +28,9 @@
 #app[data-stage="4"] .world .steam { opacity: .55; transition: opacity 2s; }
 /* 온천 = 따로 받은 그림 (75 %), 밤 그림 위에 아침 그림이 겹쳐 있다가 깰 때 같이 밝아진다 */
 .world .onsen { left: 931px; top: 489px; width: 515px; height: auto; display: block; pointer-events: none; -webkit-user-drag: none; }
+.world .onsen-shadow { left: 905px; top: 700px; width: 580px; height: 140px; border-radius: 50%; pointer-events: none; mix-blend-mode: multiply;
+  background: radial-gradient(closest-side, rgba(14, 16, 48, .55), rgba(14, 16, 48, .25) 60%, rgba(14, 16, 48, 0)); transition: background 2.4s; }
+#app[data-stage="4"] .world .onsen-shadow { background: radial-gradient(closest-side, rgba(52, 84, 26, .42), rgba(52, 84, 26, .18) 60%, rgba(52, 84, 26, 0)); }
 .world .onsen-day { opacity: 0; }
 #app[data-stage="4"] .world .onsen-day { opacity: 1; transition: opacity 2.4s ease-in-out; }
 .world .twinkle { left: 0; top: 0; width: 1433px; height: 360px; pointer-events: none; }
@@ -61,6 +64,8 @@
 
 /* ---------------------------------------------------------------- capybara in the pool */
 #capy { left: 1074px; top: 424.5px; width: 400px; height: 420px; z-index: 4; scale: 0.75; transform-origin: 0 0; }   /* 온천과 같이 75 % */
+/* 앞쪽 수면(.c-water, 322~428) 아래로는 아무것도 안 보이게: 만세 자세의 발·뛰어오를 때 몸이 앞쪽 돌 위로 삐져나오지 않는다 */
+#capy { clip-path: inset(-320px -320px -8px -320px); }
 #capy .c-wrap { position: absolute; inset: 0; transform-origin: 200px 330px; }
 #capy .c-spr { filter: saturate(1.35) contrast(1.05); }   /* 카피바라 색감 쨍하게 */
 #capy .yz-hat, .fx img { filter: saturate(1.35) contrast(1.04); }
@@ -81,9 +86,9 @@
 @keyframes zzz { 0% { opacity: 0; transform: translate(-10px, 30px) scale(.6) rotate(-8deg); } 25% { opacity: 1; } 75% { opacity: .9; } 100% { opacity: 0; transform: translate(30px, -60px) scale(1.05) rotate(6deg); } }
 /* water in front of the body: the painting itself, cut at the water line, slightly see-through */
 #capy .c-water { position: absolute; left: 0; top: 322px; width: 400px; height: 106px; z-index: 5; pointer-events: none;
-  background: url(../assets/img/b/onsen_night.webp?v=1) -190.7px -236.0px / 686.7px 423.5px no-repeat;
+  background: url(../assets/img/b/onsen_night.webp?v=3) -190.7px -236.0px / 686.7px 423.5px no-repeat;
   clip-path: path('M0 2Q200 34 400 2V106H0Z'); }   /* 수면 앞 가장자리 = 앞쪽 물결과 같은 아래로 처진 곡선 */
-#capy .c-water::after { content: ''; position: absolute; inset: 0; opacity: 0; background: url(../assets/img/b/onsen_day.webp?v=1) -190.7px -236.0px / 686.7px 423.5px no-repeat; }
+#capy .c-water::after { content: ''; position: absolute; inset: 0; opacity: 0; background: url(../assets/img/b/onsen_day.webp?v=3) -190.7px -236.0px / 686.7px 423.5px no-repeat; }
 #app[data-stage="4"] #capy .c-water::after { opacity: 1; transition: opacity 2.4s ease-in-out; }
 #capy .c-rings { position: absolute; left: 200px; top: 328px; width: 0; height: 0; z-index: 6; pointer-events: none; }
 #capy .c-rings i { position: absolute; left: -130px; top: -16px; width: 260px; height: 32px; border-radius: 50%; border: 2px solid rgba(235, 250, 255, .6);
@@ -154,9 +159,14 @@
 /* 막대는 고정, 아래 천만 흔들린다: 같은 그림을 막대(위 21%)와 천(그 아래)으로 나눠 겹친다 */
 #badge .rod { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url(../assets/img/b/noren.webp?v=lav1) 0 0 / 100% 100% no-repeat;
   clip-path: inset(0 0 78.5% 0); filter: drop-shadow(0 6px 6px rgba(10, 8, 40, .45)); }
-#badge .noren { position: absolute; inset: 0; background: url(../assets/img/b/noren.webp?v=lav1) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgba(10, 8, 40, .45));
-  clip-path: inset(19.5% -12px -12px -12px); transform-origin: 50% 21%; animation: sway 4.5s ease-in-out infinite; }   /* 천: 막대 선에 붙은 채 아랫단만 좌우로 */
-@keyframes sway { 0%, 100% { transform: skewX(-2.4deg); } 50% { transform: skewX(2.4deg); } }
+/* 천 세 조각(그림 속 왼쪽 9.5~21.8 % · 가운데 23.7~76.7 % · 오른쪽 78.6~90.8 %)을 따로 잘라, 각자 막대 선에 붙은 채 다른 박자로 흔들린다 */
+#badge .noren, #badge .flap { position: absolute; inset: 0; background: url(../assets/img/b/noren.webp?v=lav1) 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 6px 6px rgba(10, 8, 40, .45)); }
+#badge .noren { clip-path: inset(19.5% 22.35% -12px 22.75%); transform-origin: 50% 21%; animation: swayM 4.6s ease-in-out infinite; }   /* 가운데(글자): 무거워서 조금만 */
+#badge .flap.l { clip-path: inset(19.5% 77.25% -12px -12px); transform-origin: 15.6% 21%; animation: swayL 3.7s ease-in-out -1.3s infinite; }
+#badge .flap.r { clip-path: inset(19.5% -12px -12px 77.65%); transform-origin: 84.7% 21%; animation: swayR 4.1s ease-in-out -2.6s infinite; }
+@keyframes swayM { 0%, 100% { transform: skewX(-1.6deg); } 50% { transform: skewX(1.8deg); } }
+@keyframes swayL { 0%, 100% { transform: skewX(-3.4deg); } 45% { transform: skewX(2.6deg); } 70% { transform: skewX(.8deg); } }
+@keyframes swayR { 0%, 100% { transform: skewX(2.8deg); } 55% { transform: skewX(-3.2deg); } 80% { transform: skewX(-.6deg); } }
 #badge .noren .mid { font-style: normal; position: absolute; left: 25%; right: 22%; top: 26%; bottom: 8%; display: grid; place-items: center; }
 .badge-text { font-family: var(--font-letter); font-weight: 700; font-size: 58px; line-height: 1; color: var(--text); letter-spacing: 1px; translate: 0 -2px; rotate: -2deg;
   text-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
