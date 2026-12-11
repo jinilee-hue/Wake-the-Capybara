@@ -49,15 +49,16 @@
     { g: 'Long Vowels', items: [['a_e', 'a_e', 29], ['ē', 'e_long', 28], ['ī', 'i_long', 28], ['i_e', 'i_e', 30], ['ō', 'o_long', 28], ['o_e', 'o_e', 30]] },
   ];
   const SOUND_BY_KEY = Object.fromEntries(SOUNDS.flatMap(g => g.items.map(([label, key, lesson]) => [key, { label, key, lesson }])));
-  const VIDEO = { a: 'assets/video/short_a.mp4' };   // 샘플: short_a 만 전달받음 — 나머지 소리는 같은 영상으로 대체
-  const videoFor = key => VIDEO[key] || VIDEO.a;
+  // 입 모양 영상: p (p_front_natural, 정면 → 측면, 끝의 편집기 엔딩 화면은 잘라 냄) — 아직 이것만 받아서 다른 소리도 이 영상으로 대체
+  const VIDEO = { p: 'assets/video/p_front.mp4?v=1', a: 'assets/video/short_a.mp4' };
+  const videoFor = key => VIDEO[key] || VIDEO.p;
 
   /* ---------------------------------------------------------------- progress (completion opens the next lesson) */
   const PKEY = 'wtc.progress';
   const load = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch { return {}; } };
   const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* private mode */ } };
   if (qs.has('reset')) { try { localStorage.removeItem(PKEY); } catch { /* */ } }
-  const P = Object.assign({ unlocked: 5, lesson: 2, sound: 'a' }, load());   // 시안 데모: L1~L5 열림, L2(Short a) 진행 중
+  const P = Object.assign({ unlocked: 5, lesson: 5, sound: 'p' }, load());   // 시안 데모: L1~L5 열림, L5(P p) 진행 중 — 영상(p)과 음가 맞춤
   if (qs.has('unlock')) P.unlocked = Math.max(1, Math.min(30, +qs.get('unlock') || 1));
 
   /* ---------------------------------------------------------------- DOM */
