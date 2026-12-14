@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=1202v">
-<link rel="stylesheet" href="css/b.css?v=1211a">
+<link rel="stylesheet" href="css/b.css?v=1214l">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,6 +45,7 @@
         <div class="c-wrap"><div class="c-spr"></div><img class="towel" src="assets/img/b/towel.webp" alt="" draggable="false"><img class="zzz" src="assets/img/b/zzz.webp" alt="" draggable="false"></div>
         <div class="c-water"></div>
         <div class="c-rings"><i></i><i></i><i></i></div>
+        <div class="c-bubbles"><i></i><i></i><i></i><i></i><i></i><i></i></div>   <!-- Letter 영상 동안: 물속 카피바라의 기포 -->
       </div>
       <div class="fx"></div>
       <div id="hint" data-hand="svg" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="hand"></span></div>
@@ -65,7 +66,7 @@
   <button id="btnNav" class="ui round" style="--d:.18s" aria-label="Lessons menu" aria-expanded="false"><i data-icon="menu"></i></button>
   <button id="btnExit" class="ui round" style="--d:.22s" aria-label="Exit"><i data-icon="close"></i></button>
   <div id="navPanel" role="dialog" aria-label="Navigation">
-    <div class="nav-tabs"><button data-tab="lessons"><i data-icon="book"></i>Lessons</button><button data-tab="sounds"><i data-icon="abc"></i>Sounds</button></div>
+    <div class="nav-tabs"><button data-tab="lessons"><i data-icon="book"></i>Lessons</button><button data-tab="sounds"><i class="tab-abc">ABC</i>Sounds</button></div>
     <div id="navList"></div>
   </div>
 
@@ -88,6 +89,11 @@
       </div>
       <div class="vp-bar">
         <button id="btnPlay" aria-label="Play"><i data-icon="play"></i></button>
+        <!-- 2차 피드백 ②: 영상 2개 — 처음엔 Letter → Sound 이어서 자동 재생, 누르면 그 영상만 -->
+        <div class="clip-tabs" role="group" aria-label="Video">
+          <button data-clip="letter" class="on" aria-pressed="true">Letter</button>
+          <button data-clip="sound" aria-pressed="false">Sound</button>
+        </div>
         <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Video position">
         <span id="time">0:00</span>
       </div>
@@ -110,12 +116,12 @@
       <div class="end-stars"><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg></div>
       <div class="end-btns">
         <button id="btnReplay" class="round big" aria-label="Play again"><i data-icon="replay"></i></button>
-        <button id="btnNext" class="cta"><span class="lab">Next</span><i data-icon="next"></i></button>
+        <button id="btnNext" class="cta" aria-label="Next lesson"><i data-icon="next"></i></button>   <!-- 2차 ①: Lesson 표기 없음 -->
       </div>
     </div>
   </div>
 </div>
-<script src="js/b.js?v=1207e"></script>
-<script src="js/core.js?v=1211a"></script>
+<script src="js/b.js?v=1214a"></script>
+<script src="js/core.js?v=1214d"></script>
 </body>
 </html>

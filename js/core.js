@@ -51,7 +51,9 @@
   const SOUND_BY_KEY = Object.fromEntries(SOUNDS.flatMap(g => g.items.map(([label, key, lesson]) => [key, { label, key, lesson }])));
   // 입 모양 영상: p (p_front_natural, 정면 → 측면, 끝의 편집기 엔딩 화면은 잘라 냄) — 아직 이것만 받아서 다른 소리도 이 영상으로 대체
   const VIDEO = { p: 'assets/video/p_front.mp4?v=1', a: 'assets/video/short_a.mp4' };
-  const videoFor = key => VIDEO[key] || VIDEO.p;
+  // Letter 영상 (2차 피드백 ②, 시안 B): ECP5_Lesson5_Intro_Pp 원본 그대로 (49.5초, 1920×1080) — 아직 p 만 받아서 다른 소리도 이 영상으로 대체
+  const LETTER_VIDEO = { p: 'assets/video/letter_p.mp4?v=3' };
+  const videoFor = (key, clip) => clip === 'letter' ? (LETTER_VIDEO[key] || LETTER_VIDEO.p) : (VIDEO[key] || VIDEO.p);
 
   /* ---------------------------------------------------------------- progress (completion opens the next lesson) */
   const PKEY = 'wtc.progress';
@@ -110,6 +112,13 @@
     correct: mk('assets/audio/correct.mp3', 0.8), thanks: mk('assets/voice/thanks.mp3', 1) };
   Object.entries(AU.sfx || {}).forEach(([k, [src, vol]]) => { SFX[k] = mk(src, vol); });
   const play = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch { /* */ } };
+  // 안내 음성 순서 (2차 피드백 ③, 시안 옵션 WTC_VIEW.guided — 지금은 B만): 영상 → 안내 음성 → 2초 뒤 손 → 터치 → 반응 → 잠깐 뒤 영상 …
+  // 음성 = phonics-api TTS 튜터 목소리(Ava · aiden 높이), 끝의 무음은 잘라 냄
+  const GUIDED = !!V().guided, DUAL = GUIDED && !!V().dualVideo;                 // DUAL: Letter·Sound 영상 2개
+  const VOICE = GUIDED ? {
+    say: ['now_say_it', 'say_it_again', 'one_more_time'].map(n => mk(`assets/voice/${n}.mp3?v=1`, 1)),
+    great: mk('assets/voice/great_job.mp3?v=1', 1),
+  } : null;
   let audioUnlocked = false, soundOn = true, ducked = false;
   const syncBgm = () => {
     bgm.volume = ducked ? BGM_VOL / 3 : BGM_VOL;
@@ -136,11 +145,11 @@
 
   // tap-tap cue for the hint hand (WebAudio, no file)
   let actx = null;
-  const tick = () => {
+  const tick = (gap = 0.16) => {
     if (!soundOn) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      [0, 0.16].forEach(dt => {
+      [0, gap].forEach(dt => {
         const t = actx.currentTime + dt, o = actx.createOscillator(), g = actx.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(420, t + 0.08);
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
@@ -160,7 +169,8 @@
   paintSound();
 
   /* ---------------------------------------------------------------- state */
-  const S = { phase: 'intro', stage: 0, busy: false, hintArmed: false };
+  // flow (guided 시안만): idle → video → voice → wait(터치 가능) → react → gap → video … → done
+  const S = { phase: 'intro', stage: 0, busy: false, hintArmed: false, flow: 'idle', clip: DUAL ? 'letter' : 'sound', chain: false };
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
   const clearAll = () => { timers.forEach(clearTimeout); timers.clear(); };
@@ -201,11 +211,13 @@
   // the clip is loaded into memory (blob) so seeking works on any server — python's http.server has no Range support
   const blobs = {};
   let wantSrc = '';
-  const loadVideo = () => {
-    const src = videoFor(current().key);
-    if (wantSrc === src) { if (vid.readyState) vid.currentTime = 0; paintTime(); return; }
+  // then: 영상을 바꾼(되감은) 뒤 바로 부른다 (Letter·Sound 전환 후 재생)
+  const loadVideo = then => {
+    const src = videoFor(current().key, S.clip);
+    const ready = () => { if (then && wantSrc === src) then(); };              // play() 는 불러오는 중에도 걸어 두면 준비되는 대로 재생된다
+    if (wantSrc === src) { if (vid.readyState) vid.currentTime = 0; paintTime(); ready(); return; }
     wantSrc = src;
-    const use = url => { if (wantSrc !== src) return; vid.src = url; vid.load(); paintTime(); };
+    const use = url => { if (wantSrc !== src) return; vid.src = url; vid.load(); paintTime(); ready(); };
     if (blobs[src]) return use(blobs[src]);
     fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
       .then(b => { blobs[src] = URL.createObjectURL(b); use(blobs[src]); })
@@ -217,18 +229,67 @@
     app.classList.add('v-playing'); app.classList.remove('v-paused');
     btnPlay.querySelector('[data-icon]').innerHTML = ICON.pause; btnPlay.setAttribute('aria-label', 'Pause');
     hideHint(); syncBgm(); stopSnore(); cancelAnimationFrame(raf); loop();
+    if (GUIDED) {                                                                 // 영상 재생 중: 카피바라 안 눌림, 안내 음성 멈춤
+      hushVoice();
+      if (S.flow !== 'react' && S.flow !== 'done') S.flow = 'video';
+      V().clip && V().clip(S.clip, 'play');
+    }
   });
   const onStop = () => {
     app.classList.remove('v-playing'); app.classList.add('v-paused');
     btnPlay.querySelector('[data-icon]').innerHTML = ICON.play; btnPlay.setAttribute('aria-label', 'Play');
     syncBgm(); paintTime();
-    if (S.phase === 'learn') { S.hintArmed = true; scheduleHint(); }              // 영상 종료·정지 후 3초 → 손가락 힌트
+    if (S.phase === 'learn' && !GUIDED) { S.hintArmed = true; scheduleHint(); }  // 영상 종료·정지 후 3초 → 손가락 힌트
   };
   vid.addEventListener('pause', onStop);
   vid.addEventListener('ended', onStop);
   vid.addEventListener('ended', () => {                                           // 시안 옵션 hintOnEnd: 영상이 끝나는 순간 손가락 힌트 (기본은 3초 뒤)
     if (V().hintOnEnd && canHint()) { clearTimeout(hintT); showHint(); }
   });
+  vid.addEventListener('ended', () => {                                           // guided: 영상이 끝나면 → (처음엔 Letter 다음 Sound) → 안내 음성
+    if (!GUIDED || S.phase !== 'learn') return;
+    V().clip && V().clip(S.clip, 'end');
+    if (S.flow === 'react' || S.flow === 'done') return;                         // 반응 중에 튼 영상: 반응이 끝난 뒤 이어 간다
+    if (S.chain && S.clip === 'letter') { S.chain = false; later(() => playClip('sound'), 500); return; }
+    S.chain = false;
+    sayGuide();
+  });
+
+  /* ---------------------------------------------------------------- Letter · Sound (2차 피드백 ②): 처음엔 둘 다 이어서 자동 재생, 버튼 = 그 영상만 */
+  const clipBtns = $$('[data-clip]');
+  function setClip(c) {
+    S.clip = c; app.dataset.clip = c;
+    clipBtns.forEach(b => { const on = b.dataset.clip === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  }
+  function playClip(c) {
+    setClip(c);
+    loadVideo(() => { vid.currentTime = 0; vid.play().catch(() => {}); });        // 막히면 ▶ 로 직접 (이어 보기 유지)
+  }
+  clipBtns.forEach(b => b.addEventListener('click', () => {
+    if (S.phase !== 'learn' || S.flow === 'react' || S.flow === 'done') return;   // 카피바라 반응 중·완료 뒤에는 안 바뀜
+    S.chain = false; playClip(b.dataset.clip);
+  }));
+
+  /* ---------------------------------------------------------------- guide voice (2차 피드백 ③) */
+  let voiceId = 0, voiceOn = null;
+  function hushVoice() { voiceId++; if (voiceOn) { voiceOn.pause(); voiceOn.onended = null; voiceOn = null; } if (ducked && S.phase === 'learn') { ducked = false; syncBgm(); } }
+  function say(a, then) {                                                         // 음성이 막히거나 사운드 Off 여도 다음으로 넘어간다
+    hushVoice();
+    const id = voiceId;
+    const end = () => { if (id !== voiceId) return; voiceId++; voiceOn = null; a.onended = null; ducked = false; syncBgm(); then && then(); };
+    if (!soundOn) { later(end, 900); return; }
+    voiceOn = a; a.onended = end; ducked = true; syncBgm();
+    try { a.currentTime = 0; a.play().catch(end); } catch { end(); }
+    later(end, 5000);
+  }
+  function sayGuide() {                                                          // 1회 Now, say it! · 2회 Say it again! · 3회 One more time!
+    S.flow = 'voice'; hideHint();
+    say(VOICE.say[Math.min(S.stage, 2)], openTap);
+  }
+  function openTap() {                                                           // 음성 끝 = 바로 터치 가능, 2초 동안 안 누르면 손
+    if (S.flow !== 'voice') return;
+    S.flow = 'wait'; S.hintArmed = true; scheduleHint();
+  }
   bigPlay.addEventListener('click', () => { vid.currentTime = 0; vid.play().catch(() => {}); });   // 중앙 ▶: 처음부터
   btnPlay.addEventListener('click', () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); });   // 하단 ▶: 현재 위치부터
   seek.addEventListener('pointerdown', () => { dragging = true; });
@@ -242,21 +303,24 @@
   addEventListener('pointerup', () => { if (dragging) endDrag(); });
 
   /* ---------------------------------------------------------------- touch hint (02·04) */
-  let hintT = 0, tickT = 0;
-  const canHint = () => S.phase === 'learn' && S.hintArmed && !S.busy && S.stage < 3 && vid.paused && !navOpen;
+  let hintT = 0, tickT = 0, tickD = 0;
+  const canHint = () => S.phase === 'learn' && S.hintArmed && !S.busy && S.stage < 3 && vid.paused && !navOpen && (!GUIDED || S.flow === 'wait');
   function hideHint() {
-    clearTimeout(hintT); clearInterval(tickT);
+    clearTimeout(hintT); clearTimeout(tickD); clearInterval(tickT);
     hint.classList.remove('show'); app.classList.remove('hinting');
   }
   function showHint() {
     if (!canHint()) return;
     hint.classList.add('show'); app.classList.add('hinting');
-    tick(); clearInterval(tickT); tickT = setInterval(tick, 1000);                // 약 1초 주기 톡톡 + 효과음
+    clearInterval(tickT); clearTimeout(tickD);
+    if (GUIDED) {                                                                 // 효과음을 손이 두 번 누르는 순간(1초 주기의 0.22·0.42초)에 맞춘다
+      tickD = setTimeout(() => { tick(0.2); tickT = setInterval(() => tick(0.2), 1000); }, 220);
+    } else { tick(); tickT = setInterval(tick, 1000); }                           // 약 1초 주기 톡톡 + 효과음
   }
   function scheduleHint() {
     hideHint();
     if (!canHint()) return;
-    hintT = setTimeout(showHint, S.stage === 0 ? 3000 : 5000);                    // 첫 터치 전 3초 / 다 깨기 전 5초
+    hintT = setTimeout(showHint, GUIDED ? 2000 : S.stage === 0 ? 3000 : 5000);    // guided: 안내 음성 끝 2초 / 첫 터치 전 3초 / 다 깨기 전 5초
   }
   // any input resets the idle clock
   addEventListener('pointerdown', e => {
@@ -268,6 +332,8 @@
   const STAGE_MS = [0, 900, 600, 600];                                           // 귀 흔들기 0.9 / 들썩 0.6 / 기지개 0.6
   function tapCapy() {
     if (S.phase !== 'learn' || S.busy || S.stage >= 3 || navOpen) return;        // 인트로·애니메이션 중·완료 후 비활성
+    if (GUIDED && (S.flow !== 'wait' || !vid.paused)) return;                    // guided: 영상·안내 음성·반응 중에는 안 눌림
+    if (GUIDED) S.flow = 'react';
     S.busy = true; S.hintArmed = true; hideHint(); stopSnore();
     const n = S.stage + 1;
     play(SFX.wakeup);
@@ -286,6 +352,11 @@
             const extra = (V().finale && V().finale()) || 0;                       // 시안별 마무리 연출(B 유자 낙하, C 해먹 뒤집힘)
             later(awake, extra);
           }, Math.max(0, 800 - dur + 200));
+          else if (GUIDED) {                                                         // 반응이 끝나고 잠깐 뒤 → Sound(발음) 영상 자동 재생 (1·2회차)
+            S.busy = false;
+            if (!vid.paused) S.flow = 'video';                                       // 반응 중에 누가 영상을 틀었으면 그 영상이 끝난 뒤 안내 음성
+            else { S.flow = 'gap'; later(() => { if (S.flow === 'gap') playClip('sound'); }, V().gapMs || 1000); }
+          }
           else { S.busy = false; scheduleHint(); }
         }, dur);
       }, 200);
@@ -304,6 +375,11 @@
     setStage(4); setPhase('done'); S.busy = true; hideHint();
     V().awake && V().awake();
     ducked = true; syncBgm();
+    if (GUIDED) {                                                                 // guided: 깨는 연출이 끝나면 완료 팝업 + "Great job!" 음성
+      S.flow = 'done';
+      later(() => { showEnding(); later(() => say(VOICE.great), 250); }, V().wakeMs || 2200);
+      return;
+    }
     const quiet = !!V().noSpeech;                                                 // 시안 옵션: 깨어났을 때 멘트(말풍선·음성) 없음
     let went = false;
     const toCorrect = () => {
@@ -402,13 +478,15 @@
     setPhase('learn'); app.classList.add('ready');
     V().start && V().start();
     snoreLoop();
+    if (GUIDED) { S.chain = DUAL; later(() => playClip(DUAL ? 'letter' : 'sound'), 700); }   // 처음: Letter → Sound 이어서 자동 재생
   }
   $('#btnStart').addEventListener('click', () => { unlockAudio(); startLearn(); });
 
   function restart() {
     clearAll(); hideHint();
     vid.pause(); SFX.thanks.pause(); SFX.correct.pause(); SFX.snore.pause();
-    ducked = false; S.busy = false; S.hintArmed = false;
+    if (GUIDED) { hushVoice(); VOICE.great.pause(); }
+    ducked = false; S.busy = false; S.hintArmed = false; S.flow = 'idle'; S.chain = false; setClip(DUAL ? 'letter' : 'sound');
     setStage(0); setMeter(0);
     speech.classList.remove('show'); ending.classList.remove('show'); app.classList.remove('ended', 'v-playing', 'hinting');
     app.classList.add('v-paused');

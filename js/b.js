@@ -213,7 +213,7 @@ window.WTC_VIEW = (() => {
 
   return {
     reset() {
-      ['a-flinch', 'a-perk', 'a-yawn', 'a-stretch', 'a-bonk', 'a-joy', 'stretching'].forEach(c => capy.classList.remove(c));
+      ['a-flinch', 'a-perk', 'a-yawn', 'a-stretch', 'a-bonk', 'a-joy', 'stretching', 'diving'].forEach(c => capy.classList.remove(c));
       fx.innerHTML = ''; hat.style.opacity = 0;
       fruits.forEach(f => { f.getAnimations().forEach(a => a.cancel()); f.className = 'fruit'; f.style.animation = ''; f.style.visibility = ''; f.style.transformOrigin = ''; });
       body = ''; show('sleeping'); life('rare', 'shut');                          // 처음: 쿨쿨 — 귀도 가끔만
@@ -235,7 +235,7 @@ window.WTC_VIEW = (() => {
         show('halfopen'); life('calm', 'none');
         setTimeout(() => { show('yawn'); once('a-yawn', 1300); sfx('yawn'); }, 320);
         setTimeout(() => { show('halfopen'); life('calm', 'drowsy'); }, 1500);
-        return 600;
+        return 1500;                                   // 하품이 끝날 때까지 = 반응 끝 (그 뒤 잠깐 쉬고 영상 자동 재생)
       }
       if (n === 3) {                                   // 3단계: 깜짝 놀라 눈이 번쩍 → 물 밖으로 쭉 기지개(만세)
         show('surprised'); life('calm', 'none'); once('a-perk', 380);
@@ -250,7 +250,17 @@ window.WTC_VIEW = (() => {
       setTimeout(() => put('spl', `${IMG}splash.webp`, 1179, 680, 760, 165), 260);
     },
     ending() {},                                       // 결과 화면: 떨어지는 유자 파티클 없음
-    hintOnEnd: true,                                   // 피드백 ①: 영상이 끝나는 순간 카피바라 위에 손가락
+    // 2차 피드백 ②: Letter 영상 동안 카피바라는 물속(수면에 기포·물결), Sound 영상으로 넘어가면 물 위로 올라와 잔다
+    clip(c, st) {
+      const under = c === 'letter' && st === 'play';
+      if (under === capy.classList.contains('diving')) return;
+      capy.classList.toggle('diving', under);
+      if (under) setTimeout(() => sfx('plop'), 380);                                        // 머리가 물에 닿는 순간 퐁
+      else { put('spl', `${IMG}splash.webp`, CAPY[0] + 200 * CS, CAPY[1] + 330 * CS + 6, 760, 150); sfx('splash'); }
+    },
+    guided: true,                                      // 2차 피드백 ③: 영상 → 안내 음성 → 2초 뒤 손 → 터치 → 반응 → 잠깐 뒤 영상
+    dualVideo: true,                                   // Letter · Sound 영상 2개
+    gapMs: 1000,                                       // 반응 끝 → 영상까지 (카피바라에서 영상으로 눈 돌릴 틈)
     noSpeech: true,                                    // 피드백 ④: 깨어났을 때 멘트(말풍선·음성) 없음
     wakeMs: 2600,                                      // 깸 → 정답 효과음: 아침으로 밝아지는 동안 (피드백 ③)
   };
