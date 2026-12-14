@@ -293,8 +293,9 @@
   background: radial-gradient(120% 140% at 30% 20%, #FFE7A8, var(--done) 55%, #EBA845); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 6px 0 #A8691C; }
 .cta [data-icon] { width: 34px; height: 34px; } .cta [data-icon] svg { stroke-width: 3; }
 .cta:active { translate: 0 4px; }
-#btnNext { width: 140px; padding: 0; justify-content: center; }   /* 2차 ①: Lesson 표기 없이 화살표만 — 버튼 구성·카드 크기는 그대로 */
-#btnNext [data-icon] { width: 40px; height: 40px; }
+#btnPrev, #btnNext { width: 120px; padding: 0; justify-content: center; }   /* < 다시 > — Lesson 표기 없이 화살표만 */
+#btnPrev [data-icon], #btnNext [data-icon] { width: 40px; height: 40px; }
+#btnPrev:disabled, #btnNext:disabled { opacity: .35; filter: saturate(.15); pointer-events: none; }   /* 처음·끝: 자리는 두고 흐리게 */
 .petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .petals img { position: absolute; top: -50px; left: var(--x); width: var(--w); animation: fall var(--t) linear var(--dl) infinite; }
 @keyframes fall { 0% { transform: translate(0, 0) rotate(0); } 100% { transform: translate(var(--dx), 900px) rotate(540deg); } }

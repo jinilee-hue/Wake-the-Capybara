@@ -22,6 +22,8 @@
     next: '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.6l5.4 5.4-5.4 5.4"/></svg>',
     lock: '<svg viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
     chev: '<svg viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></svg>',
+    left: '<svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>',
+    right: '<svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M4 5.5c2.6-.9 5.3-.6 8 1v12.5c-2.7-1.6-5.4-1.9-8-1z"/><path d="M20 5.5c-2.6-.9-5.3-.6-8 1v12.5c2.7-1.6 5.4-1.9 8-1z"/></svg>',
     check: '<svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg>',
     loop: '<svg viewBox="0 0 24 24"><path d="M17.5 7.5H8.2a3.7 3.7 0 0 0-3.7 3.7v.6M6.5 16.5h9.3a3.7 3.7 0 0 0 3.7-3.7v-.6"/><path d="M15 5l2.6 2.5L15 10M9 19l-2.6-2.5L9 14"/></svg>',
@@ -60,7 +62,7 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(PKEY)) || {}; } catch { return {}; } };
   const save = () => { try { localStorage.setItem(PKEY, JSON.stringify(P)); } catch { /* private mode */ } };
   if (qs.has('reset')) { try { localStorage.removeItem(PKEY); } catch { /* */ } }
-  const P = Object.assign({ unlocked: 5, lesson: 5, sound: 'p' }, load());   // 시안 데모: L1~L5 열림, L5(P p) 진행 중 — 영상(p)과 음가 맞춤
+  const P = Object.assign({ unlocked: 5, lesson: 5, sound: 'p', via: 'lessons' }, load());   // via: 메뉴 어느 목록에서 골랐나 (결과 < > 이동 기준)   // 시안 데모: L1~L5 열림, L5(P p) 진행 중 — 영상(p)과 음가 맞춤
   if (qs.has('unlock')) P.unlocked = Math.max(1, Math.min(30, +qs.get('unlock') || 1));
 
   /* ---------------------------------------------------------------- DOM */
@@ -232,6 +234,7 @@
     if (GUIDED) {                                                                 // 영상 재생 중: 카피바라 안 눌림, 안내 음성 멈춤
       hushVoice();
       if (S.flow !== 'react' && S.flow !== 'done') S.flow = 'video';
+      clipSeq++; under = DUAL && S.clip === 'letter';                            // 직접 ▶ 를 누르면 기다리던 재생은 취소
       V().clip && V().clip(S.clip, 'play');
     }
   });
@@ -248,9 +251,9 @@
   });
   vid.addEventListener('ended', () => {                                           // guided: 영상이 끝나면 → (처음엔 Letter 다음 Sound) → 안내 음성
     if (!GUIDED || S.phase !== 'learn') return;
-    V().clip && V().clip(S.clip, 'end');
+    under = false; V().clip && V().clip(S.clip, 'end');
     if (S.flow === 'react' || S.flow === 'done') return;                         // 반응 중에 튼 영상: 반응이 끝난 뒤 이어 간다
-    if (S.chain && S.clip === 'letter') { S.chain = false; later(() => playClip('sound'), 500); return; }
+    if (S.chain && S.clip === 'letter') { S.chain = false; playClip('sound', V().riseMs || 500); return; }   // 카피바라가 물 위로 다 올라온 뒤 Sound
     S.chain = false;
     sayGuide();
   });
@@ -261,9 +264,18 @@
     S.clip = c; app.dataset.clip = c;
     clipBtns.forEach(b => { const on = b.dataset.clip === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
   }
-  function playClip(c) {
+  // wait: 이 시간(ms) 뒤에 재생 — 그동안 화면엔 다음 영상의 첫 장면. 물속(Letter)에서 Sound 로 가면 먼저 올라오고 나서
+  let clipSeq = 0, under = false;
+  function playClip(c, wait = 0) {
+    if (DUAL && c !== 'letter' && under) { vid.pause(); under = false; V().clip && V().clip('letter', 'end'); wait = V().riseMs || 0; }
+    const seq = ++clipSeq, t0 = Date.now();
     setClip(c);
-    loadVideo(() => { vid.currentTime = 0; vid.play().catch(() => {}); });        // 막히면 ▶ 로 직접 (이어 보기 유지)
+    loadVideo(() => {
+      vid.currentTime = 0;
+      const go = () => { if (seq === clipSeq) vid.play().catch(() => {}); };      // 막히면 ▶ 로 직접 (이어 보기 유지)
+      const left = wait - (Date.now() - t0);
+      if (left > 0) later(go, left); else go();
+    });
   }
   clipBtns.forEach(b => b.addEventListener('click', () => {
     if (S.phase !== 'learn' || S.flow === 'react' || S.flow === 'done') return;   // 카피바라 반응 중·완료 뒤에는 안 바뀜
@@ -399,21 +411,43 @@
   /* ---------------------------------------------------------------- ending */
   const ending = $('#ending');
   const nextLesson = () => { let n = P.lesson + 1; while (n <= 30 && (LESSON_OFF.has(n) || !LESSONS[n][2])) n++; return n <= 30 ? n : 0; };
+  // 결과 < > : 들어온 목록 순서로 이전·다음 — Lessons 는 레슨 번호, ABC Sounds 는 음가 목록. 메뉴에서 못 고르는 칸(잠김·비활성)은 건너뛴다
+  const SOUND_LIST = SOUNDS.flatMap(g => g.items);
+  function stepTo(dir) {
+    if (P.via === 'sounds') {
+      for (let i = SOUND_LIST.findIndex(it => it[1] === current().key) + dir; i >= 0 && i < SOUND_LIST.length; i += dir) {
+        const [, key, lesson] = SOUND_LIST[i];
+        if (lesson <= P.unlocked && !LESSON_OFF.has(lesson)) return `${lesson}|${key}`;
+      }
+      return '';
+    }
+    for (let n = P.lesson + dir; n >= 1 && n <= Math.min(P.unlocked, 30); n += dir) if (!LESSON_OFF.has(n) && LESSONS[n][2]) return `${n}|${LESSONS[n][2]}`;
+    return '';
+  }
   function showEnding() {
     ducked = false; syncBgm();
     const nx = nextLesson();
     if (nx) P.unlocked = Math.max(P.unlocked, nx);                                // 학습 완료 → 다음 레슨 오픈
     save();
-    const btnNext = $('#btnNext');
-    if (btnNext) { btnNext.hidden = !nx; btnNext.dataset.lesson = nx; const lab = btnNext.querySelector('.lab'); if (lab && nx) lab.textContent = `Lesson ${nx}`; }
+    const btnPrev = $('#btnPrev'), btnNext = $('#btnNext');
+    if (btnPrev) {                                                                  // 시안 B: < 다시 >
+      const what = P.via === 'sounds' ? 'sound' : 'lesson';
+      [[btnPrev, -1, 'Previous'], [btnNext, 1, 'Next']].forEach(([b, d, w]) => {
+        const to = stepTo(d); b.dataset.to = to; b.disabled = !to; b.setAttribute('aria-label', `${w} ${what}`);
+      });
+    } else if (btnNext) { btnNext.hidden = !nx; btnNext.dataset.lesson = nx; const lab = btnNext.querySelector('.lab'); if (lab && nx) lab.textContent = `Lesson ${nx}`; }
     ending.classList.add('show'); app.classList.add('ended');
     V().ending && V().ending();
   }
   $('#btnReplay')?.addEventListener('click', () => restart());
-  $('#btnNext')?.addEventListener('click', e => {
-    const n = +e.currentTarget.dataset.lesson; if (!n) return;
-    P.lesson = n; P.sound = LESSONS[n][2]; save(); restart();
-  });
+  const goTo = e => {
+    const b = e.currentTarget;
+    if (b.dataset.to) { const [l, k] = b.dataset.to.split('|'); P.lesson = +l; P.sound = k; }
+    else { const n = +b.dataset.lesson; if (!n) return; P.lesson = n; P.sound = LESSONS[n][2]; }
+    save(); restart();
+  };
+  $('#btnNext')?.addEventListener('click', goTo);
+  $('#btnPrev')?.addEventListener('click', goTo);
 
   /* ---------------------------------------------------------------- navigation (02) */
   let navOpen = false, tab = 'lessons';
@@ -457,8 +491,8 @@
     if (g) { const k = g.dataset.group; collapsed.has(k) ? collapsed.delete(k) : collapsed.add(k); const st = navList.scrollTop; renderNav(); navList.scrollTop = st; return; }
     const it = e.target.closest('.nav-item');
     if (!it || it.classList.contains('off')) return;
-    if (it.dataset.lesson) { P.lesson = +it.dataset.lesson; P.sound = LESSONS[P.lesson][2]; }
-    else { P.sound = it.dataset.sound; P.lesson = SOUND_BY_KEY[P.sound].lesson; }
+    if (it.dataset.lesson) { P.lesson = +it.dataset.lesson; P.sound = LESSONS[P.lesson][2]; P.via = 'lessons'; }
+    else { P.sound = it.dataset.sound; P.lesson = SOUND_BY_KEY[P.sound].lesson; P.via = 'sounds'; }
     save(); closeNav(); restart();                                                // 선택 → 처음부터 실행 + 메뉴 닫힘
   });
   addEventListener('pointerdown', e => {                                          // 바깥 클릭 → 닫기 (화면 유지)
@@ -486,7 +520,7 @@
     clearAll(); hideHint();
     vid.pause(); SFX.thanks.pause(); SFX.correct.pause(); SFX.snore.pause();
     if (GUIDED) { hushVoice(); VOICE.great.pause(); }
-    ducked = false; S.busy = false; S.hintArmed = false; S.flow = 'idle'; S.chain = false; setClip(DUAL ? 'letter' : 'sound');
+    ducked = false; S.busy = false; S.hintArmed = false; S.flow = 'idle'; S.chain = false; clipSeq++; under = false; setClip(DUAL ? 'letter' : 'sound');
     setStage(0); setMeter(0);
     speech.classList.remove('show'); ending.classList.remove('show'); app.classList.remove('ended', 'v-playing', 'hinting');
     app.classList.add('v-paused');

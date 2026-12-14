@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/core.css?v=1202v">
-<link rel="stylesheet" href="css/b.css?v=1214l">
+<link rel="stylesheet" href="css/b.css?v=1214m">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -115,13 +115,15 @@
       <div class="end-title">Great job!</div>
       <div class="end-stars"><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg><svg><use href="#yuzu"/></svg></div>
       <div class="end-btns">
+        <!-- < 다시 > : 들어온 목록(Lessons · ABC Sounds) 순서로 이전·다음 -->
+        <button id="btnPrev" class="cta" aria-label="Previous lesson"><i data-icon="left"></i></button>
         <button id="btnReplay" class="round big" aria-label="Play again"><i data-icon="replay"></i></button>
-        <button id="btnNext" class="cta" aria-label="Next lesson"><i data-icon="next"></i></button>   <!-- 2차 ①: Lesson 표기 없음 -->
+        <button id="btnNext" class="cta" aria-label="Next lesson"><i data-icon="right"></i></button>
       </div>
     </div>
   </div>
 </div>
-<script src="js/b.js?v=1214a"></script>
-<script src="js/core.js?v=1214d"></script>
+<script src="js/b.js?v=1214b"></script>
+<script src="js/core.js?v=1214f"></script>
 </body>
 </html>

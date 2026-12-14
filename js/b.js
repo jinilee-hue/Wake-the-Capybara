@@ -261,6 +261,7 @@ window.WTC_VIEW = (() => {
     guided: true,                                      // 2차 피드백 ③: 영상 → 안내 음성 → 2초 뒤 손 → 터치 → 반응 → 잠깐 뒤 영상
     dualVideo: true,                                   // Letter · Sound 영상 2개
     gapMs: 1000,                                       // 반응 끝 → 영상까지 (카피바라에서 영상으로 눈 돌릴 틈)
+    riseMs: 2000,                                      // Letter → Sound: 물 위로 올라오는 1초 + 쉬는 1초 뒤 Sound 재생
     noSpeech: true,                                    // 피드백 ④: 깨어났을 때 멘트(말풍선·음성) 없음
     wakeMs: 2600,                                      // 깸 → 정답 효과음: 아침으로 밝아지는 동안 (피드백 ③)
   };
