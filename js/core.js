@@ -439,12 +439,12 @@
     ending.classList.add('show'); app.classList.add('ended');
     V().ending && V().ending();
   }
-  $('#btnReplay')?.addEventListener('click', () => restart());
+  $('#btnReplay')?.addEventListener('click', () => restart(true));                 // 다시하기: 인트로(Start) 없이 같은 차시 학습 화면부터
   const goTo = e => {
     const b = e.currentTarget;
     if (b.dataset.to) { const [l, k] = b.dataset.to.split('|'); P.lesson = +l; P.sound = k; }
     else { const n = +b.dataset.lesson; if (!n) return; P.lesson = n; P.sound = LESSONS[n][2]; }
-    save(); restart();
+    save(); restart(true);                                                        // 인트로(Start) 없이 바로 그 차시 학습 화면
   };
   $('#btnNext')?.addEventListener('click', goTo);
   $('#btnPrev')?.addEventListener('click', goTo);
@@ -516,7 +516,7 @@
   }
   $('#btnStart').addEventListener('click', () => { unlockAudio(); startLearn(); });
 
-  function restart() {
+  function restart(direct) {
     clearAll(); hideHint();
     vid.pause(); SFX.thanks.pause(); SFX.correct.pause(); SFX.snore.pause();
     if (GUIDED) { hushVoice(); VOICE.great.pause(); }
@@ -526,7 +526,8 @@
     app.classList.add('v-paused');
     paintBadge(); loadVideo();
     V().reset && V().reset();
-    runIntro(); syncBgm();
+    if (direct) { setPhase('intro'); startLearn(); } else runIntro();
+    syncBgm();
   }
 
   // sfx(name): 시안 연출용 효과음 (새 Audio 를 겹쳐 재생할 수 있게 복제)
