@@ -115,10 +115,11 @@
   Object.entries(AU.sfx || {}).forEach(([k, [src, vol]]) => { SFX[k] = mk(src, vol); });
   const play = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch { /* */ } };
   // 안내 음성 순서 (2차 피드백 ③, 시안 옵션 WTC_VIEW.guided — 지금은 B만): 영상 → 안내 음성 → 2초 뒤 손 → 터치 → 반응 → 잠깐 뒤 영상 …
-  // 음성 = phonics-api TTS 튜터 목소리(Ava · aiden 높이), 끝의 무음은 잘라 냄
+  // 안내 음성 3개 = 3차 피드백에서 받은 음원 그대로 (1회 "Say the sound!" · 2회 "Say it again!" · 3회 "One more time!")
+  // "Great job!" = phonics-api TTS 튜터 목소리(Ava · aiden 높이), 끝의 무음은 잘라 냄
   const GUIDED = !!V().guided, DUAL = GUIDED && !!V().dualVideo;                 // DUAL: Letter·Sound 영상 2개
   const VOICE = GUIDED ? {
-    say: ['now_say_it', 'say_it_again', 'one_more_time'].map(n => mk(`assets/voice/${n}.mp3?v=1`, 1)),
+    say: ['say_the_sound', 'say_it_again', 'one_more_time'].map(n => mk(`assets/voice/${n}.mp3?v=2`, 1)),
     great: mk('assets/voice/great_job.mp3?v=1', 1),
   } : null;
   let audioUnlocked = false, soundOn = true, ducked = false;
@@ -129,7 +130,8 @@
     if (!want && !bgm.paused) bgm.pause();
   };
   // 코 고는 소리 방식 (WTC_AUDIO.snore): 기본 = 기획대로 단계 전환마다 1초 · 'first' (시안 B) = 첫 단계(첫 유자)에서만 1초 ·
-  // 'idle' (시안 C) = 누르기 전 잠자는 동안에만 숨 박자로 반복, 첫 터치부터는 안 남 · 'untilFirst' (시안 A) = idle + 첫 터치 때 한 번 더, 그 뒤엔 안 남.
+  // 'idle' (시안 C) = 누르기 전 잠자는 동안에만 숨 박자로 반복, 첫 터치부터는 안 남 · 'untilFirst' (시안 A) = idle + 첫 터치 때 한 번 더, 그 뒤엔 안 남 ·
+  // 'off' (시안 B, 3차 ④) = 코 고는 소리 없음 (첫 터치는 b.js 가 놀라는 효과음).
   // 영상 재생 중·사운드 Off 일 때도 안 남.
   const IDLE_SNORE = AU.snore === 'idle' || AU.snore === 'untilFirst';
   let snoreT = 0;
@@ -251,11 +253,13 @@
   });
   vid.addEventListener('ended', () => {                                           // guided: 영상이 끝나면 → (처음엔 Letter 다음 Sound) → 안내 음성
     if (!GUIDED || S.phase !== 'learn') return;
+    // 3차 ③: Letter 만 골라 본 경우(처음 자동 재생이 아닐 때)는 끝나도 그대로 — 카피바라는 물속, 안내 음성·손 없음. Sound 를 눌러야 이어진다
+    if (DUAL && S.clip === 'letter' && !S.chain) return;
     under = false; V().clip && V().clip(S.clip, 'end');
     if (S.flow === 'react' || S.flow === 'done') return;                         // 반응 중에 튼 영상: 반응이 끝난 뒤 이어 간다
     if (S.chain && S.clip === 'letter') { S.chain = false; playClip('sound', V().riseMs || 500); return; }   // 카피바라가 물 위로 다 올라온 뒤 Sound
     S.chain = false;
-    sayGuide();
+    sayGuide(V().voiceDelayMs || 0);                                             // 3차 ②: 영상이 끝나고 잠깐 쉬었다가 안내 음성
   });
 
   /* ---------------------------------------------------------------- Letter · Sound (2차 피드백 ②): 처음엔 둘 다 이어서 자동 재생, 버튼 = 그 영상만 */
@@ -294,9 +298,10 @@
     try { a.currentTime = 0; a.play().catch(end); } catch { end(); }
     later(end, 5000);
   }
-  function sayGuide() {                                                          // 1회 Now, say it! · 2회 Say it again! · 3회 One more time!
-    S.flow = 'voice'; hideHint();
-    say(VOICE.say[Math.min(S.stage, 2)], openTap);
+  function sayGuide(wait = 0) {                                                  // 1회 Say the sound! · 2회 Say it again! · 3회 One more time!
+    S.flow = 'voice'; hideHint();                                                 // 기다리는 동안에도 카피바라는 안 눌림
+    const go = () => { if (S.flow === 'voice' && vid.paused) say(VOICE.say[Math.min(S.stage, 2)], openTap); };   // 그사이 영상을 다시 틀면 취소
+    if (wait > 0) later(go, wait); else go();
   }
   function openTap() {                                                           // 음성 끝 = 바로 터치 가능, 2초 동안 안 누르면 손
     if (S.flow !== 'voice') return;
@@ -357,7 +362,7 @@
       later(() => {
         setStage(n);
         const dur = (V().stage && V().stage(n)) || STAGE_MS[n];
-        const snoreNow = AU.snore === 'first' || AU.snore === 'untilFirst' ? n === 1 : !IDLE_SNORE;
+        const snoreNow = AU.snore === 'off' ? false : AU.snore === 'first' || AU.snore === 'untilFirst' ? n === 1 : !IDLE_SNORE;
         if (snoreNow) { play(SFX.snore); later(() => SFX.snore.pause(), 1000); }   // snore 짧게 (약 1초 후 정지)
         later(() => {
           if (n === 3) later(() => {                                                // 3회 + 0.8초 → 깸

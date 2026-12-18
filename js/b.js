@@ -2,9 +2,9 @@
  * 캐릭터 = capybara.png 시트 포즈 (sleeping → earstwitch → halfopen → surprised → finish), 모두 정면
  * 터치마다 나무의 초록 유자 하나가 노랗게 익어 머리로 '콩' — 1·2번째는 물로 튕기고 3번째는 수건 위에 올라앉는다 */
 // 시안 B 음악·효과음 (tools/make_audio.py 로 합성): core.js 보다 먼저 읽힌다
-window.WTC_AUDIO = { snore: 'first', bgm: 'assets/audio/b/bgm.mp3', bgmVol: .22,
+window.WTC_AUDIO = { snore: 'off', bgm: 'assets/audio/b/bgm.mp3', bgmVol: .22,              // 3차 ④: 코 고는 소리 없음
   sfx: { ripen: ['assets/audio/b/ripen.mp3', .55], splash: ['assets/audio/b/splash.mp3', .5], plop: ['assets/audio/b/plop.mp3', .5],
-    flick: ['assets/audio/b/flick.mp3', .25], yawn: ['assets/audio/b/yawn.mp3', .45] } };
+    flick: ['assets/audio/b/flick.mp3', .25], yawn: ['assets/audio/b/yawn.mp3', .45], surprise: ['assets/audio/b/surprise.mp3?v=1', .5] } };
 window.WTC_VIEW = (() => {
   const sfx = n => window.WTC && window.WTC.sfx && window.WTC.sfx(n);
   const $ = s => document.querySelector(s);
@@ -111,7 +111,8 @@ window.WTC_VIEW = (() => {
     clearTimeout(earT);
     if (body === 'front') {
       if (earMode === 'busy') {                       // 1단계: 귀만 쫑긋쫑긋 — 양쪽 번갈아, 가끔 두 번
-        const side = Math.random() < .5 ? 'L' : 'R'; flick(side, true); sfx('flick');
+        const side = Math.random() < .5 ? 'L' : 'R'; flick(side, true);
+        if (document.getElementById('video').paused) sfx('flick');                 // 3차 ②: 영상이 나오는 동안엔 '띵' 소리 없이 귀만
         if (Math.random() < .35) setTimeout(() => flick(side === 'L' ? 'R' : 'L', true), 640);
       } else if (earMode === 'calm') {
         flick(Math.random() < .5 ? 'L' : 'R', Math.random() < .5);
@@ -227,8 +228,8 @@ window.WTC_VIEW = (() => {
     },
     flinch() { once('a-bonk', 420); },
     stage(n) {
-      if (n === 1) {                                   // 1단계: 눈은 감은 채 귀만 쫑긋쫑긋
-        show('sleeping'); life('busy', 'shut'); flick('L', true);
+      if (n === 1) {                                   // 1단계: 눈은 감은 채 귀만 쫑긋쫑긋 + 살짝 놀라는 소리 (3차 ④, 코 고는 소리 대신)
+        show('sleeping'); life('busy', 'shut'); flick('L', true); sfx('surprise');
         return 900;
       }
       if (n === 2) {                                   // 2단계: 실눈 뜨고 → 크게 하품 → 졸린 실눈 깜빡임
@@ -261,6 +262,7 @@ window.WTC_VIEW = (() => {
     guided: true,                                      // 2차 피드백 ③: 영상 → 안내 음성 → 2초 뒤 손 → 터치 → 반응 → 잠깐 뒤 영상
     dualVideo: true,                                   // Letter · Sound 영상 2개
     gapMs: 1000,                                       // 반응 끝 → 영상까지 (카피바라에서 영상으로 눈 돌릴 틈)
+    voiceDelayMs: 1000,                                // 3차 ②: 영상 끝 → 1초 쉬고 안내 음성
     riseMs: 2000,                                      // Letter → Sound: 물 위로 올라오는 1초 + 쉬는 1초 뒤 Sound 재생
     noSpeech: true,                                    // 피드백 ④: 깨어났을 때 멘트(말풍선·음성) 없음
     wakeMs: 2600,                                      // 깸 → 정답 효과음: 아침으로 밝아지는 동안 (피드백 ③)

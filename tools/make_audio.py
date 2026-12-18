@@ -120,6 +120,18 @@ def make_b():
     save(yawn, ROOT / 'assets/audio/b/yawn.mp3', -8)
 
 
+def make_b_surprise():
+    """3차 피드백 (2026-12-18): 첫 번째 터치의 코 고는 소리 대신 '살짝 놀라는' 효과음 — 부드러운 슬라이드 휘슬 올림 (뾰옹?)"""
+    t = E.tt; d = .42; tt = t(d)
+    rise = np.clip(tt / .2, 0, 1); rise = rise * rise * (3 - 2 * rise)               # 0.2초 동안 부드럽게 올라감
+    f = 560 * 2.1 ** rise * (1 + .018 * np.sin(2 * np.pi * 7 * tt) * (tt > .2))      # 560 → 1176 Hz, 끝에 살짝 떨림
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    env = np.minimum(1, tt / .012) * np.where(tt < .2, 1, np.exp(-(tt - .2) / .07))
+    tone = (np.sin(ph) + .15 * np.sin(2 * ph)) * env
+    breath = sosfilt(E._bp(1400, 5200), E.noise(len(tt))) * env * .06                  # 휘슬의 숨소리
+    save(tone + breath, ROOT / 'assets/audio/b/surprise.mp3', -10)
+
+
 # ════════════════════════════════════════════════════════════════════════════════════════ C · Paper Jungle
 def make_c():
     mx = E.Mix(bpm=116, bars=16, swing=2 / 3, seed_n=416)
@@ -188,4 +200,5 @@ def make_c():
 
 
 if __name__ == '__main__':
-    make_b(); make_c()
+    if sys.argv[1:] == ['surprise']: make_b_surprise()                                 # 효과음 하나만 (배경음·다른 효과음은 그대로)
+    else: make_b(); make_c(); make_b_surprise()
