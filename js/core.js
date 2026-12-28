@@ -119,8 +119,8 @@
   // "Great job!" = phonics-api TTS 튜터 목소리(Ava · aiden 높이), 끝의 무음은 잘라 냄
   const GUIDED = !!V().guided, DUAL = GUIDED && !!V().dualVideo;                 // DUAL: Letter·Sound 영상 2개
   const VOICE = GUIDED ? {
-    say: ['say_the_sound', 'say_it_again', 'one_more_time'].map(n => mk(`assets/voice/${n}.mp3?v=2`, 1)),
-    great: mk('assets/voice/great_job.mp3?v=1', 1),
+    say: ['say_the_sound', 'say_it_again', 'one_more_time'].map(n => mk(`assets/voice/${n}.mp3?v=3`, 1)),
+    great: mk('assets/voice/great_job.mp3?v=2', 1),
   } : null;
   let audioUnlocked = false, soundOn = true, ducked = false;
   const syncBgm = () => {
@@ -132,13 +132,13 @@
   // 코 고는 소리 방식 (WTC_AUDIO.snore): 기본 = 기획대로 단계 전환마다 1초 · 'first' (시안 B) = 첫 단계(첫 유자)에서만 1초 ·
   // 'idle' (시안 C) = 누르기 전 잠자는 동안에만 숨 박자로 반복, 첫 터치부터는 안 남 · 'untilFirst' (시안 A) = idle + 첫 터치 때 한 번 더, 그 뒤엔 안 남 ·
   // 'off' (시안 B, 3차 ④) = 코 고는 소리 없음 (첫 터치는 b.js 가 놀라는 효과음).
-  // 영상 재생 중·사운드 Off 일 때도 안 남.
+  // 영상 재생 중에는 안 남.
   const IDLE_SNORE = AU.snore === 'idle' || AU.snore === 'untilFirst';
   let snoreT = 0;
   const snoreLoop = () => {
     clearTimeout(snoreT);
     if (!IDLE_SNORE) return;
-    if (S.phase === 'learn' && S.stage === 0 && !S.busy && soundOn && audioUnlocked && vid.paused) play(SFX.snore);
+    if (S.phase === 'learn' && S.stage === 0 && !S.busy && audioUnlocked && vid.paused) play(SFX.snore);
     snoreT = setTimeout(snoreLoop, 3400);                                         // 카피바라 숨쉬기 3.4s 와 같은 박자
   };
   const stopSnore = () => { SFX.snore.pause(); };
@@ -150,7 +150,6 @@
   // tap-tap cue for the hint hand (WebAudio, no file)
   let actx = null;
   const tick = (gap = 0.16) => {
-    if (!soundOn) return;
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       [0, gap].forEach(dt => {
@@ -169,7 +168,8 @@
     btnSound.querySelector('[data-icon]').innerHTML = ICON[soundOn ? 'sound' : 'mute'];
     const lab = btnSound.querySelector('.lab'); if (lab) lab.textContent = soundOn ? 'Sound On' : 'Sound Off';
   };
-  btnSound.addEventListener('click', () => { soundOn = !soundOn; audioUnlocked = true; paintSound(); syncBgm(); if (!soundOn) stopSnore(); });
+  // 4차 ③: 이 버튼(aria-label "Background music")은 배경음만 끈다 — 안내 음성·효과음은 그대로
+  btnSound.addEventListener('click', () => { soundOn = !soundOn; audioUnlocked = true; paintSound(); syncBgm(); });
   paintSound();
 
   /* ---------------------------------------------------------------- state */
@@ -213,19 +213,25 @@
   };
   const loop = () => { paintTime(); if (!vid.paused) raf = requestAnimationFrame(loop); };
   // the clip is loaded into memory (blob) so seeking works on any server — python's http.server has no Range support
-  const blobs = {};
-  let wantSrc = '';
+  // 4차 ②: 다 받기 전에 재생해야 하면(Start 를 빨리 누름 — Letter 영상 18MB) 기다리지 않고 바로 스트리밍으로 튼다.
+  //   예전엔 받는 중에 건 play() 가 다 받은 뒤의 load() 에 취소돼(AbortError) 자동 재생이 안 됐다.
+  //   메모리 본은 뒤에서 계속 받아 두고, 다음에 그 영상을 처음부터 틀 때(되감기·전환) 바꿔 쓴다 — 재생 중엔 안 바꾼다.
+  const blobs = {}, getting = {};
+  let wantSrc = '', cur = '';                                                    // cur: 지금 wantSrc 로 걸어 둔 주소 ('' = 아직 없음)
+  const setSrc = url => { cur = url; vid.src = url; vid.load(); paintTime(); };
+  const getBlob = src => getting[src] || (getting[src] = fetch(src, { priority: 'low' })   // 스트리밍보다 뒤로
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { blobs[src] = URL.createObjectURL(b); if (wantSrc === src && !cur) setSrc(blobs[src]); })
+    .catch(() => { blobs[src] = src; if (wantSrc === src && !cur) setSrc(src); }));   // file:// 등 fetch 불가 → 직접 재생
   // then: 영상을 바꾼(되감은) 뒤 바로 부른다 (Letter·Sound 전환 후 재생)
   const loadVideo = then => {
     const src = videoFor(current().key, S.clip);
-    const ready = () => { if (then && wantSrc === src) then(); };              // play() 는 불러오는 중에도 걸어 두면 준비되는 대로 재생된다
-    if (wantSrc === src) { if (vid.readyState) vid.currentTime = 0; paintTime(); ready(); return; }
-    wantSrc = src;
-    const use = url => { if (wantSrc !== src) return; vid.src = url; vid.load(); paintTime(); ready(); };
-    if (blobs[src]) return use(blobs[src]);
-    fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(b => { blobs[src] = URL.createObjectURL(b); use(blobs[src]); })
-      .catch(() => use(src));                                                    // file:// 등 fetch 불가 → 직접 재생
+    if (wantSrc !== src) { wantSrc = src; cur = ''; }
+    if (blobs[src] && cur !== blobs[src]) setSrc(blobs[src]);
+    else if (then && !cur) setSrc(src);                                          // 아직 받는 중인데 지금 틀어야 함 → 스트리밍
+    else { if (cur && vid.readyState) vid.currentTime = 0; paintTime(); }
+    if (!blobs[src]) getBlob(src);
+    then && then();                                                              // play() 는 불러오는 중에도 걸어 두면 준비되는 대로 재생된다
   };
   vid.addEventListener('loadeddata', () => { if (vid.paused && vid.currentTime === 0) vid.currentTime = 0.001; paintTime(); });
   vid.addEventListener('loadedmetadata', paintTime);
@@ -289,11 +295,10 @@
   /* ---------------------------------------------------------------- guide voice (2차 피드백 ③) */
   let voiceId = 0, voiceOn = null;
   function hushVoice() { voiceId++; if (voiceOn) { voiceOn.pause(); voiceOn.onended = null; voiceOn = null; } if (ducked && S.phase === 'learn') { ducked = false; syncBgm(); } }
-  function say(a, then) {                                                         // 음성이 막히거나 사운드 Off 여도 다음으로 넘어간다
+  function say(a, then) {                                                         // 음성이 막혀도 다음으로 넘어간다 (BGM Off 와 무관, 4차 ③)
     hushVoice();
     const id = voiceId;
     const end = () => { if (id !== voiceId) return; voiceId++; voiceOn = null; a.onended = null; ducked = false; syncBgm(); then && then(); };
-    if (!soundOn) { later(end, 900); return; }
     voiceOn = a; a.onended = end; ducked = true; syncBgm();
     try { a.currentTime = 0; a.play().catch(end); } catch { end(); }
     later(end, 5000);
